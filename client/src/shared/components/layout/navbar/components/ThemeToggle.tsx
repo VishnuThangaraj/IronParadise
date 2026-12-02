@@ -15,7 +15,7 @@ const ThemeToggle = () => {
     >
       <Button
         variant="empty"
-        className="w-auto! p-2.5! rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800/80 text-amber-500 dark:text-indigo-400 transition-all duration-200 shadow-xs active:scale-95 cursor-pointer"
+        className="w-auto! p-2.5! rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200 transition-all duration-200 shadow-xs active:scale-95 cursor-pointer"
         onClick={toggleTheme}
         aria-label="Toggle Theme"
       >

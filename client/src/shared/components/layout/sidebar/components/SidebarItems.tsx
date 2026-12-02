@@ -45,7 +45,7 @@ const SidebarItems = ({
                   : "px-3 py-2.5"
               } ${
                 isActive
-                  ? "text-white font-semibold bg-linear-to-r from-indigo-600 via-indigo-600/95 to-purple-600 border-indigo-400/30 shadow-md shadow-indigo-600/30"
+                  ? "text-slate-950 dark:text-white font-semibold bg-white dark:bg-white/15 border-white dark:border-white/20 shadow-md shadow-black/30"
                   : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/40 border-transparent hover:border-slate-800/60"
               }`}
             >
@@ -58,7 +58,7 @@ const SidebarItems = ({
                 <div
                   className={`shrink-0 flex items-center justify-center w-9 h-9 rounded-lg transition-all duration-200 ${
                     isActive
-                      ? "text-white bg-white/15 shadow-inner"
+                      ? "text-slate-950 dark:text-white bg-slate-950/10 dark:bg-white/15 shadow-inner"
                       : "bg-slate-800/50 text-slate-400 group-hover:bg-slate-800 group-hover:text-slate-200 group-hover:scale-105"
                   }`}
                 >
@@ -79,7 +79,7 @@ const SidebarItems = ({
                       transition={{ duration: 0.15 }}
                       className={`ml-3 text-[13px] tracking-wide truncate ${
                         isActive
-                          ? "font-semibold text-white drop-shadow-xs"
+                          ? "font-semibold text-slate-950 dark:text-white"
                           : "font-medium text-slate-300 group-hover:text-white"
                       }`}
                     >
@@ -93,11 +93,11 @@ const SidebarItems = ({
             {/* Collapsed Tooltip */}
             {isCollapsed && (
               <div className="absolute left-full top-1/2 -translate-y-1/2 ml-3 pointer-events-none opacity-0 -translate-x-1.5 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 ease-out z-50">
-                <div className="relative flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 text-xs font-semibold text-white shadow-xl shadow-black/60 whitespace-nowrap">
-                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0" />
+                <div className="relative flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white backdrop-blur-xl border border-slate-200 text-xs font-semibold text-slate-950 shadow-xl shadow-black/60 whitespace-nowrap">
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-950 shrink-0" />
                   <span>{item.name}</span>
                   {/* Tooltip arrow */}
-                  <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-slate-800" />
+                  <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-white" />
                 </div>
               </div>
             )}

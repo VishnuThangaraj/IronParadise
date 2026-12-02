@@ -15,9 +15,9 @@ const SidebarFooter = ({ isCollapsed }: SidebarFooterProps) => {
           exit={{ opacity: 0 }}
           className="flex items-center gap-2 text-[10px] font-bold text-slate-500 tracking-widest uppercase font-mono"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-indigo-500/60" />
+          <span className="w-1.5 h-1.5 rounded-full bg-white" />
           <span>IRON PARADISE</span>
-          <span className="px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 text-[9px] border border-slate-700/50">
+          <span className="px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-300 text-[9px] border border-slate-700/50">
             v{appVersion}
           </span>
         </motion.div>

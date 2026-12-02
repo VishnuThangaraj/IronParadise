@@ -26,7 +26,7 @@ const ProfileDropdown = ({
         onClick={() => setIsProfileOpen(!isProfileOpen)}
         className="flex items-center gap-2 p-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 hover:bg-slate-50 dark:hover:bg-slate-800/80 cursor-pointer transition-all duration-200 text-slate-800 dark:text-slate-100 shadow-xs"
       >
-        <div className="w-8 h-8 rounded-lg flex items-center justify-center shadow-xs bg-linear-to-tr from-indigo-500 via-purple-500 to-pink-500 text-white text-[11px] font-extrabold overflow-hidden">
+        <div className="w-8 h-8 rounded-lg flex items-center justify-center shadow-xs bg-slate-900 dark:bg-white/15 border border-slate-800 dark:border-white/20 text-white text-[11px] font-extrabold overflow-hidden">
           {user?.profileImage ? (
             <img
               src={user.profileImage}
@@ -41,7 +41,7 @@ const ProfileDropdown = ({
           <span className="text-[12.5px] font-bold text-slate-800 dark:text-slate-100 leading-none">
             {user?.fullName}
           </span>
-          <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 mt-1 uppercase tracking-wider leading-none">
+          <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1 uppercase tracking-wider leading-none">
             {user?.role}
           </span>
         </div>
@@ -68,9 +68,9 @@ const ProfileDropdown = ({
                   setIsProfileOpen(false);
                   // navigate("/account/settings");
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50/60 dark:hover:bg-indigo-950/40 rounded-xl transition-all duration-200 cursor-pointer group"
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-all duration-200 cursor-pointer group"
               >
-                <LuSettings className="w-4 h-4 text-slate-400 dark:text-slate-500 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" />
+                <LuSettings className="w-4 h-4 text-slate-400 dark:text-slate-500 group-hover:text-slate-900 dark:group-hover:text-white transition-colors" />
                 <span>Account Settings</span>
               </button>
 

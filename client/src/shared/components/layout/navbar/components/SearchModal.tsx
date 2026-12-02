@@ -1,13 +1,22 @@
-import type { Dispatch, KeyboardEvent, RefObject, SetStateAction } from "react";
+import {
+  useEffect,
+  useRef,
+  type Dispatch,
+  type ElementType,
+  type KeyboardEvent,
+  type RefObject,
+  type SetStateAction,
+} from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { LuSearch, LuShieldAlert } from "react-icons/lu";
+import { LuSearch, LuShieldAlert, LuCornerDownLeft, LuX } from "react-icons/lu";
 
 export interface SearchItem {
   name: string;
   category: string;
   path: string;
   desc: string;
+  icon?: ElementType | string;
 }
 
 export interface SearchModalProps {
@@ -35,99 +44,160 @@ const SearchModal = ({
   filteredSearchItems,
   handleSearchNavigation,
 }: SearchModalProps) => {
+  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    itemRefs.current[focusedSearchIndex]?.scrollIntoView({
+      block: "nearest",
+    });
+  }, [focusedSearchIndex]);
+
   if (typeof document === "undefined") return null;
 
   return createPortal(
     <AnimatePresence>
       {isSearchOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-24 px-4 select-none">
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 sm:pt-24 px-4 select-none">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setIsSearchOpen(false)}
-            className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-slate-950/60 dark:bg-black/75 backdrop-blur-sm"
           />
 
           {/* Modal Box */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: -20 }}
+            initial={{ opacity: 0, scale: 0.95, y: -16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: -20 }}
-            transition={{ duration: 0.2 }}
-            className="relative w-full max-w-xl bg-white border border-slate-100 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-125"
+            exit={{ opacity: 0, scale: 0.95, y: -16 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="relative w-full max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl shadow-black/25 dark:shadow-black/60 overflow-hidden flex flex-col max-h-[32rem]"
           >
             {/* Input Header */}
-            <div className="flex items-center gap-3 p-4 border-b border-slate-100 h-14 bg-slate-50/80">
-              <LuSearch className="w-5 h-5 text-indigo-500" />
+            <div className="flex items-center gap-3 px-4 border-b border-slate-200/80 dark:border-slate-800 h-14 bg-slate-50/80 dark:bg-slate-950/50 shrink-0">
+              <LuSearch className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" />
               <input
                 ref={searchInputRef}
+                autoFocus
                 type="text"
-                placeholder="Type to search panels or sections (e.g. Trainers, Members, Payroll)..."
+                placeholder="Search panels or sections (e.g. Trainers, Members, Payroll)..."
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
                   setFocusedSearchIndex(0);
                 }}
                 onKeyDown={handleSearchKeyDown}
-                className="flex-1 bg-transparent text-sm text-slate-800 placeholder-slate-400 outline-hidden font-medium"
+                className="flex-1 bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-hidden font-medium"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setFocusedSearchIndex(0);
+                    searchInputRef.current?.focus();
+                  }}
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  aria-label="Clear search"
+                >
+                  <LuX className="w-4 h-4" />
+                </button>
+              )}
             </div>
 
             {/* Results Area */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-1 scrollbar-thin">
+            <div className="flex-1 overflow-y-auto p-3 space-y-1 no-scrollbar">
               {filteredSearchItems.length === 0 ? (
-                <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-2.5">
-                  <LuShieldAlert className="w-10 h-10 text-slate-300" />
+                <div className="py-12 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 gap-2.5">
+                  <LuShieldAlert className="w-10 h-10 text-slate-300 dark:text-slate-700" />
                   <div className="text-center">
-                    <p className="text-sm font-bold text-slate-700">
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
                       No results found
                     </p>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       No panels matching "{searchQuery}"
                     </p>
                   </div>
                 </div>
               ) : (
                 <>
-                  <div className="px-2 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                    Matched Panels ({filteredSearchItems.length})
+                  <div className="px-2 pb-1.5 flex items-center justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+                    <span>
+                      {searchQuery.trim()
+                        ? `Matched Panels (${filteredSearchItems.length})`
+                        : `All Panels (${filteredSearchItems.length})`}
+                    </span>
                   </div>
                   {filteredSearchItems.map((item, index) => {
                     const isFocused = index === focusedSearchIndex;
                     return (
                       <div
                         key={item.path}
+                        ref={(el) => {
+                          itemRefs.current[index] = el;
+                        }}
                         onClick={() => handleSearchNavigation(item.path)}
                         onMouseEnter={() => setFocusedSearchIndex(index)}
-                        className={`flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all duration-150 ${
+                        className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition-all duration-150 ${
                           isFocused
-                            ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/10"
-                            : "hover:bg-slate-50 text-slate-700"
+                            ? "bg-slate-900 dark:bg-white/15 text-white border-slate-900 dark:border-white/20 shadow-md shadow-slate-900/15 dark:shadow-black/30"
+                            : "border-transparent hover:bg-slate-100 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300"
                         }`}
                       >
-                        <div className="flex flex-col min-w-0">
-                          <span className="text-xs font-bold truncate leading-normal">
-                            {item.name}
-                          </span>
-                          <span
-                            className={`text-[10px] truncate leading-none mt-1 ${
-                              isFocused ? "text-indigo-200" : "text-slate-400"
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div
+                            className={`shrink-0 flex items-center justify-center w-8 h-8 rounded-lg transition-colors ${
+                              isFocused
+                                ? "bg-white/15 text-white"
+                                : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
                             }`}
                           >
-                            {item.desc}
-                          </span>
+                            {typeof item.icon === "string" ? (
+                              <i className={`${item.icon} text-sm`} />
+                            ) : item.icon ? (
+                              <item.icon className="w-4 h-4" />
+                            ) : (
+                              <LuSearch className="w-4 h-4" />
+                            )}
+                          </div>
+                          <div className="flex flex-col min-w-0">
+                            <span
+                              className={`text-xs font-bold truncate leading-normal ${
+                                isFocused
+                                  ? "text-white"
+                                  : "text-slate-900 dark:text-slate-100"
+                              }`}
+                            >
+                              {item.name}
+                            </span>
+                            <span
+                              className={`text-[10.5px] truncate leading-none mt-1 ${
+                                isFocused
+                                  ? "text-slate-300"
+                                  : "text-slate-500 dark:text-slate-400"
+                              }`}
+                            >
+                              {item.desc}
+                            </span>
+                          </div>
                         </div>
-                        <span
-                          className={`text-[9.5px] px-2 py-0.5 rounded-md font-bold shrink-0 ml-4 ${
-                            isFocused
-                              ? "bg-white/20 text-white"
-                              : "bg-slate-100 text-slate-500"
-                          }`}
-                        >
-                          {item.category}
-                        </span>
+
+                        <div className="flex items-center gap-2 shrink-0 ml-4">
+                          <span
+                            className={`text-[9.5px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider ${
+                              isFocused
+                                ? "bg-white/15 text-white"
+                                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                            }`}
+                          >
+                            {item.category}
+                          </span>
+                          {isFocused && (
+                            <LuCornerDownLeft className="w-3.5 h-3.5 text-slate-300" />
+                          )}
+                        </div>
                       </div>
                     );
                   })}
@@ -136,23 +206,23 @@ const SearchModal = ({
             </div>
 
             {/* Footer Instructions */}
-            <div className="h-10 bg-slate-50 border-t border-slate-100 flex items-center justify-between px-4 text-[10px] font-semibold text-slate-400 tracking-wide select-none shrink-0">
+            <div className="h-10 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between px-4 text-[10px] font-semibold text-slate-500 dark:text-slate-400 tracking-wide select-none shrink-0">
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded-md bg-white border border-slate-200 shadow-xs font-mono font-bold text-slate-500">
+                  <kbd className="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs font-mono font-bold text-slate-600 dark:text-slate-300">
                     ↑↓
                   </kbd>{" "}
                   to navigate
                 </span>
                 <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded-md bg-white border border-slate-200 shadow-xs font-mono font-bold text-slate-500">
+                  <kbd className="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs font-mono font-bold text-slate-600 dark:text-slate-300">
                     Enter
                   </kbd>{" "}
                   to select
                 </span>
               </div>
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 rounded-md bg-white border border-slate-200 shadow-xs font-mono font-bold text-slate-500">
+                <kbd className="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs font-mono font-bold text-slate-600 dark:text-slate-300">
                   ESC
                 </kbd>{" "}
                 to close
