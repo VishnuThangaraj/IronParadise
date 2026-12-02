@@ -1,3 +1,4 @@
+import https from "node:https";
 import type {
   TransformationOptions,
   UploadApiErrorResponse,
@@ -6,6 +7,12 @@ import type {
 } from "cloudinary";
 import cloudinary from "../../config/cloudinary.js";
 import AppError from "../../shared/errors/AppError.js";
+
+/**
+ * Node 20+/26+ enables keepAlive on the global HTTPS agent by default, which
+ * causes Cloudinary's upload_stream/destroy requests to hang until timeout.
+ */
+const cloudinaryAgent = new https.Agent({ keepAlive: false });
 
 export const CLOUDINARY_FOLDERS = {
   PROFILES: "ironparadise/profiles",
@@ -30,6 +37,7 @@ export const uploadBufferToCloudinary = (
     const uploadOptions: UploadApiOptions = {
       folder: options.folder || CLOUDINARY_FOLDERS.PROFILES,
       resource_type: options.resource_type || "auto",
+      agent: cloudinaryAgent,
     };
 
     if (options.filename_override !== undefined) {
@@ -75,6 +83,7 @@ export const deleteFromCloudinary = async (
   try {
     const result = await cloudinary.uploader.destroy(publicId, {
       resource_type: resourceType,
+      agent: cloudinaryAgent,
     });
     return result?.result === "ok" || result?.result === "not found";
   } catch {

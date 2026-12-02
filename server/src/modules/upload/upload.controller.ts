@@ -23,6 +23,32 @@ class UploadController {
       next(error);
     }
   }
+
+  public async deleteProfileImage(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const url = typeof req.body?.url === "string" ? req.body.url.trim() : "";
+      if (!url) {
+        throw new AppError("Image URL is required.", 400);
+      }
+
+      const publicId = UploadService.extractProfilePublicId(url);
+      if (!publicId) {
+        sendResponse(res, 200, "No Cloudinary profile asset to delete", {
+          deleted: false,
+        });
+        return;
+      }
+
+      const deleted = await UploadService.deleteImage(publicId);
+      sendResponse(res, 200, "Profile image deleted successfully", { deleted });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export default new UploadController();
