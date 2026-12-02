@@ -6,6 +6,7 @@ import WorkoutPlanModel from "../modules/workout-plan/workout-plan.model.js";
 import UserModel from "../modules/user/user.model.js";
 import TrainerDetailsModel from "../modules/trainer/trainer-details/trainer-details.model.js";
 import TrainerPaymentModel from "../modules/trainer/trainer-payment/trainer-payment.model.js";
+import TrainerPaymentReceiptModel from "../modules/trainer/trainer-payment-receipt/trainer-payment-receipt.model.js";
 import MemberAssignmentModel from "../modules/member/member-assignment/member-assignment.model.js";
 import MemberMeasurementModel from "../modules/member/member-measurement/member-measurement.model.js";
 import MemberPaymentModel from "../modules/member/member-payment/member-payment.model.js";
@@ -20,8 +21,12 @@ import { membershipPlans } from "./data/membership-plan.js";
 import { dietPlans } from "./data/diet-plan.js";
 import { workoutPlans } from "./data/workout-plan.js";
 import { trainers } from "./data/trainer.js";
+import { trainerPayments } from "./data/trainer-payment.js";
+import { trainerPaymentReceipts } from "./data/trainer-payment-receipt.js";
 import { members } from "./data/member.js";
 import { memberAssignments } from "./data/member-assignment.js";
+import { memberPayments } from "./data/member-payment.js";
+import { memberPaymentReceipts } from "./data/member-payment-receipt.js";
 import { memberMeasurements } from "./data/member-measurement.js";
 import { events } from "./data/event.js";
 import { enquiries } from "./data/enquiry.js";
@@ -131,7 +136,7 @@ async function seedWorkoutPlans(): Promise<void> {
 }
 
 /**
- * Seeds trainers (users, details, payments, and credentials) and updates the trainer counter.
+ * Seeds trainers (users, details, payments, salary receipts, and credentials) and updates counters.
  */
 async function seedTrainers(): Promise<void> {
   console.log(`[INFO] Seeding Trainers (${trainers.length} records)...`);
@@ -139,10 +144,14 @@ async function seedTrainers(): Promise<void> {
   await UserModel.deleteMany({ role: "trainer" });
   await TrainerDetailsModel.deleteMany({});
   await TrainerPaymentModel.deleteMany({});
+  await TrainerPaymentReceiptModel.deleteMany({});
   await CredentialModel.deleteMany({ userType: "trainer" });
   console.log("[INFO] Cleared existing Trainer-related collections.");
 
   const defaultPasswordHash = await hashPassword("ironparadise@123");
+  const trainerPaymentMap = new Map(
+    trainerPayments.map((tp) => [tp.userId, tp]),
+  );
 
   const userDocs = [];
   const detailDocs = [];
@@ -179,12 +188,18 @@ async function seedTrainers(): Promise<void> {
         | "terminated",
     });
 
+    const summary = trainerPaymentMap.get(trn.userId);
     paymentDocs.push({
       userId: trn.userId,
-      salary: trn.salary,
-      amountDue: 0,
-      amountPaid: trn.salary,
-      paymentStatus: "PAID" as const,
+      salary: summary?.salary ?? trn.salary,
+      amountDue: summary?.amountDue ?? 0,
+      amountPaid: summary?.amountPaid ?? trn.salary,
+      paymentStatus: (summary?.paymentStatus ?? "PAID") as
+        | "PENDING"
+        | "PARTIAL"
+        | "PAID"
+        | "OVERDUE",
+      lastAccruedMonth: summary?.lastAccruedMonth ?? null,
     });
 
     credentialDocs.push({
@@ -194,12 +209,33 @@ async function seedTrainers(): Promise<void> {
     });
   }
 
+  const receiptDocs = trainerPaymentReceipts.map((r) => ({
+    userId: r.userId,
+    receiptNumber: r.receiptNumber,
+    amount: r.amount,
+    paymentDate: new Date(r.paymentDate),
+    paymentMethod: r.paymentMethod as
+      | "CASH"
+      | "UPI"
+      | "BANK_TRANSFER"
+      | "CHEQUE"
+      | "OTHER",
+    ...(r.transactionId ? { transactionId: r.transactionId } : {}),
+    salaryMonth: r.salaryMonth,
+    ...(r.notes ? { notes: r.notes } : {}),
+    createdAt: r.createdAt ? new Date(r.createdAt) : new Date(r.paymentDate),
+    updatedAt: r.updatedAt ? new Date(r.updatedAt) : new Date(r.paymentDate),
+  }));
+
   await UserModel.insertMany(userDocs);
   await TrainerDetailsModel.insertMany(detailDocs);
   await TrainerPaymentModel.insertMany(paymentDocs);
+  if (receiptDocs.length > 0) {
+    await TrainerPaymentReceiptModel.insertMany(receiptDocs);
+  }
   await CredentialModel.insertMany(credentialDocs);
   console.log(
-    `[SUCCESS] Inserted ${trainers.length} Trainers (Users, Details, Payments, Credentials).`,
+    `[SUCCESS] Inserted ${trainers.length} Trainers (Users, Details, ${paymentDocs.length} Payroll Summaries, ${receiptDocs.length} Salary Receipts, Credentials).`,
   );
 
   const maxSeq = await syncCounterSequence("trainer", trainers, "userId");
@@ -207,6 +243,18 @@ async function seedTrainers(): Promise<void> {
   console.log(
     `[INFO] Synchronized counter 'trainer' to sequence ${maxSeq}. Next ID: ${nextId}`,
   );
+
+  if (receiptDocs.length > 0) {
+    const maxReceiptSeq = await syncCounterSequence(
+      "trainerReceipt",
+      trainerPaymentReceipts,
+      "receiptNumber",
+    );
+    const nextReceiptId = `TPR-${String(maxReceiptSeq + 1).padStart(5, "0")}`;
+    console.log(
+      `[INFO] Synchronized counter 'trainerReceipt' to sequence ${maxReceiptSeq}. Next ID: ${nextReceiptId}`,
+    );
+  }
 }
 
 /**
@@ -260,6 +308,16 @@ async function seedMembers(): Promise<void> {
     startDate: asgn.startDate ? new Date(asgn.startDate) : new Date(),
     endDate: asgn.endDate ? new Date(asgn.endDate) : new Date(),
     status: (asgn.status ?? "ACTIVE") as "ACTIVE" | "EXPIRED" | "CANCELLED",
+    createdAt: asgn.createdAt
+      ? new Date(asgn.createdAt)
+      : asgn.startDate
+        ? new Date(asgn.startDate)
+        : new Date(),
+    updatedAt: asgn.updatedAt
+      ? new Date(asgn.updatedAt)
+      : asgn.startDate
+        ? new Date(asgn.startDate)
+        : new Date(),
   }));
 
   await UserModel.insertMany(userDocs);
@@ -268,94 +326,44 @@ async function seedMembers(): Promise<void> {
   }
   await CredentialModel.insertMany(credentialDocs);
 
-  // Generate Member Payments & Receipts
-  const planPriceMap = new Map(
-    membershipPlans.map((p) => [p.membershipPlanId, p.price]),
-  );
-  const paymentDocs = [];
-  const receiptDocs = [];
+  const paymentDocs = memberPayments.map((pay) => ({
+    paymentId: pay.paymentId,
+    userId: pay.userId,
+    assignmentId: pay.assignmentId,
+    totalAmount: pay.totalAmount,
+    amountPaid: pay.amountPaid,
+    amountDue: pay.amountDue,
+    dueDate: new Date(pay.dueDate),
+    paymentStatus: pay.paymentStatus as
+      | "PENDING"
+      | "PARTIAL"
+      | "PAID"
+      | "OVERDUE",
+    createdAt: pay.createdAt ? new Date(pay.createdAt) : new Date(pay.dueDate),
+    updatedAt: pay.updatedAt ? new Date(pay.updatedAt) : new Date(pay.dueDate),
+  }));
 
-  let payIndex = 1;
-  let rcptIndex = 1;
-
-  for (let i = 0; i < assignmentDocs.length; i++) {
-    const asgn = assignmentDocs[i];
-    if (!asgn || !asgn.membershipPlanId) continue;
-    const price = planPriceMap.get(asgn.membershipPlanId) || 2000;
-    const paymentId = `PAY-${String(payIndex).padStart(5, "0")}`;
-    payIndex++;
-
-    let amountPaid = 0;
-    let amountDue = price;
-    let paymentStatus: "PAID" | "PARTIAL" | "PENDING" | "OVERDUE" = "PENDING";
-    let dueDate = asgn.startDate;
-
-    if (i < 10) {
-      // Fully Paid
-      amountPaid = price;
-      amountDue = 0;
-      paymentStatus = "PAID";
-    } else if (i < 18) {
-      // Partially Paid
-      amountPaid = Math.floor(price / 2);
-      amountDue = price - amountPaid;
-      paymentStatus = "PARTIAL";
-    } else if (i < 22) {
-      // Pending
-      amountPaid = 0;
-      amountDue = price;
-      paymentStatus = "PENDING";
-    } else {
-      // Overdue
-      amountPaid = 0;
-      amountDue = price;
-      paymentStatus = "OVERDUE";
-      const pastDue = new Date(asgn.startDate);
-      pastDue.setDate(pastDue.getDate() - 15);
-      dueDate = pastDue;
-    }
-
-    paymentDocs.push({
-      paymentId,
-      userId: asgn.userId,
-      assignmentId: asgn.assignmentId,
-      totalAmount: price,
-      amountPaid,
-      amountDue,
-      dueDate,
-      paymentStatus,
-    });
-
-    // Create receipt if payment was made
-    if (amountPaid > 0) {
-      const receiptNumber = `MPR-${String(rcptIndex).padStart(5, "0")}`;
-      rcptIndex++;
-      const paymentMethods: Array<"UPI" | "BANK_TRANSFER" | "CASH" | "CARD"> = [
-        "UPI",
-        "BANK_TRANSFER",
-        "CASH",
-        "CARD",
-      ];
-      const method = paymentMethods[i % paymentMethods.length];
-
-      receiptDocs.push({
-        receiptNumber,
-        paymentId,
-        userId: asgn.userId,
-        amountPaid,
-        paymentDate: asgn.startDate,
-        paymentMethod: method,
-        referenceNumber:
-          method === "CASH"
-            ? undefined
-            : `${method}-REF-${Math.floor(100000 + Math.random() * 900000)}`,
-        remarks:
-          paymentStatus === "PAID"
-            ? "Full membership fee paid"
-            : "First installment paid",
-      });
-    }
-  }
+  const receiptDocs = memberPaymentReceipts.map((rcpt) => ({
+    receiptNumber: rcpt.receiptNumber,
+    paymentId: rcpt.paymentId,
+    userId: rcpt.userId,
+    amountPaid: rcpt.amountPaid,
+    paymentDate: new Date(rcpt.paymentDate),
+    paymentMethod: rcpt.paymentMethod as
+      | "UPI"
+      | "BANK_TRANSFER"
+      | "CASH"
+      | "CARD"
+      | "OTHER",
+    ...(rcpt.referenceNumber ? { referenceNumber: rcpt.referenceNumber } : {}),
+    ...(rcpt.remarks ? { remarks: rcpt.remarks } : {}),
+    createdAt: rcpt.createdAt
+      ? new Date(rcpt.createdAt)
+      : new Date(rcpt.paymentDate),
+    updatedAt: rcpt.updatedAt
+      ? new Date(rcpt.updatedAt)
+      : new Date(rcpt.paymentDate),
+  }));
 
   if (paymentDocs.length > 0) {
     await MemberPaymentModel.insertMany(paymentDocs);
@@ -387,17 +395,23 @@ async function seedMembers(): Promise<void> {
   }
 
   if (paymentDocs.length > 0) {
-    await CounterModel.findByIdAndUpdate(
+    const maxPaymentSeq = await syncCounterSequence(
       "payment",
-      { sequence: paymentDocs.length },
-      { upsert: true },
+      paymentDocs,
+      "paymentId",
+    );
+    console.log(
+      `[INFO] Synchronized counter 'payment' to sequence ${maxPaymentSeq}.`,
     );
   }
   if (receiptDocs.length > 0) {
-    await CounterModel.findByIdAndUpdate(
+    const maxReceiptSeq = await syncCounterSequence(
       "memberReceipt",
-      { sequence: receiptDocs.length },
-      { upsert: true },
+      receiptDocs,
+      "receiptNumber",
+    );
+    console.log(
+      `[INFO] Synchronized counter 'memberReceipt' to sequence ${maxReceiptSeq}.`,
     );
   }
 }
