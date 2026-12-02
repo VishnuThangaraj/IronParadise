@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import type { AppDispatch } from "@/app/store";
 
 import {
@@ -12,13 +13,15 @@ import type { Trainer } from "../types/trainer.types";
 
 export const useTrainerPayroll = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const [searchParams] = useSearchParams();
+  const initialTrainerId = searchParams.get("trainerId") || "";
 
   const trainers = useSelector(selectTrainers);
   const loading = useSelector(selectTrainerLoading);
   const error = useSelector(selectTrainerError);
 
   const [viewMode, setViewMode] = useState("list");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(initialTrainerId);
   const [paymentStatusFilter, setPaymentStatusFilter] = useState("all");
   const [employmentFilter, setEmploymentFilter] = useState("all");
 

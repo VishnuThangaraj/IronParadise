@@ -1,4 +1,5 @@
 import { LuWallet, LuReceipt } from "react-icons/lu";
+import Container from "@/shared/components/ui/containers/Container";
 
 export type TrainerPayrollTabKey = "payroll" | "transactions";
 
@@ -15,84 +16,79 @@ const TrainerPayrollTabs = ({
   trainersCount,
   transactionsCount,
 }: TrainerPayrollTabsProps) => {
+  const tabs: {
+    key: TrainerPayrollTabKey;
+    label: string;
+    icon: typeof LuWallet;
+    count?: number;
+  }[] = [
+    {
+      key: "payroll",
+      label: "Staff Salaries & Dues",
+      icon: LuWallet,
+      count: trainersCount,
+    },
+    {
+      key: "transactions",
+      label: "All Transactions & Invoices",
+      icon: LuReceipt,
+      count:
+        typeof transactionsCount === "number" && transactionsCount > 0
+          ? transactionsCount
+          : undefined,
+    },
+  ];
+
   return (
-    <div className="w-full flex items-center justify-between sm:justify-start -mt-1">
-      <div className="flex items-center p-1.5 rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-xs backdrop-blur-md w-full sm:w-auto gap-1.5 select-none">
-        {/* Tab 1: Staff Salaries & Dues */}
-        <button
-          type="button"
-          onClick={() => onTabChange("payroll")}
-          className={`group flex-1 sm:flex-initial flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer ${
-            activeTab === "payroll"
-              ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/80 dark:border-slate-700/80 scale-[1.01]"
-              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-white/50 dark:hover:bg-slate-800/50 border border-transparent"
-          }`}
-          aria-selected={activeTab === "payroll"}
-          role="tab"
-        >
-          <div
-            className={`p-1 rounded-lg transition-colors ${
-              activeTab === "payroll"
-                ? "bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400"
-                : "text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300"
+    <Container
+      variant="secondary"
+      className="w-full! sm:w-fit! max-w-full! mx-0! p-1.5! rounded-2xl! shadow-xs flex items-center gap-1.5 select-none"
+      role="tablist"
+    >
+      {tabs.map((tab) => {
+        const Icon = tab.icon;
+        const isActive = activeTab === tab.key;
+
+        return (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => onTabChange(tab.key)}
+            className={`group flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold transition-all duration-200 cursor-pointer border ${
+              isActive
+                ? "bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-100 border-indigo-200 dark:border-indigo-400/35 shadow-xs"
+                : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-slate-800/60"
             }`}
+            aria-selected={isActive}
+            role="tab"
           >
-            <LuWallet className="w-4 h-4" />
-          </div>
-
-          <span>Staff Salaries & Dues</span>
-
-          {typeof trainersCount === "number" && (
             <span
-              className={`px-2 py-0.5 rounded-full text-xs transition-colors ${
-                activeTab === "payroll"
-                  ? "font-extrabold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/60"
-                  : "font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+              className={`p-1 rounded-lg transition-colors ${
+                isActive
+                  ? "bg-indigo-500/15 dark:bg-indigo-500/25 text-indigo-600 dark:text-indigo-200"
+                  : "text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300"
               }`}
             >
-              {trainersCount}
+              <Icon className="w-4 h-4" />
             </span>
-          )}
-        </button>
 
-        {/* Tab 2: All Transactions & Invoices */}
-        <button
-          type="button"
-          onClick={() => onTabChange("transactions")}
-          className={`group flex-1 sm:flex-initial flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer ${
-            activeTab === "transactions"
-              ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/80 dark:border-slate-700/80 scale-[1.01]"
-              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-white/50 dark:hover:bg-slate-800/50 border border-transparent"
-          }`}
-          aria-selected={activeTab === "transactions"}
-          role="tab"
-        >
-          <div
-            className={`p-1 rounded-lg transition-colors ${
-              activeTab === "transactions"
-                ? "bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400"
-                : "text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300"
-            }`}
-          >
-            <LuReceipt className="w-4 h-4" />
-          </div>
+            <span className="truncate">{tab.label}</span>
 
-          <span>All Transactions & Invoices</span>
-
-          {typeof transactionsCount === "number" && transactionsCount > 0 && (
-            <span
-              className={`px-2 py-0.5 rounded-full text-xs transition-colors ${
-                activeTab === "transactions"
-                  ? "font-extrabold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/60"
-                  : "font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
-              }`}
-            >
-              {transactionsCount}
-            </span>
-          )}
-        </button>
-      </div>
-    </div>
+            {typeof tab.count === "number" && (
+              <span
+                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold transition-colors ${
+                  isActive
+                    ? "bg-indigo-100/80 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-100 border border-indigo-200/80 dark:border-indigo-400/35"
+                    : "bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                }`}
+              >
+                {tab.count}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </Container>
   );
 };
 

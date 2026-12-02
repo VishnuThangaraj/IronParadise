@@ -36,9 +36,10 @@ const statusFilterOptions = [
 ];
 
 export const TrainerAssignedMembersAttendance = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
+  const trainerId = searchParams.get("trainerId") || undefined;
   const initialMemberId = searchParams.get("memberId") || "all";
 
   const [selectedMemberId, setSelectedMemberId] = useState<string>(initialMemberId);
@@ -55,7 +56,7 @@ export const TrainerAssignedMembersAttendance = () => {
   }, [searchParams]);
 
   // Fetch assigned members list for the member dropdown
-  const { data: membersRes } = useTrainerAssignedMembers();
+  const { data: membersRes } = useTrainerAssignedMembers({ trainerId });
   const assignedMembers = useMemo(
     () => membersRes?.data?.members ?? [],
     [membersRes?.data?.members]
@@ -73,13 +74,14 @@ export const TrainerAssignedMembersAttendance = () => {
   // Attendance query
   const queryParams = useMemo(() => {
     return {
+      trainerId,
       memberId: selectedMemberId !== "all" ? selectedMemberId : undefined,
       status: statusFilter !== "all" ? statusFilter : undefined,
       startDate: selectedDate ? `${selectedDate}T00:00:00.000Z` : undefined,
       endDate: selectedDate ? `${selectedDate}T23:59:59.999Z` : undefined,
       limit: 100,
     };
-  }, [selectedMemberId, statusFilter, selectedDate]);
+  }, [trainerId, selectedMemberId, statusFilter, selectedDate]);
 
   const {
     data: attendanceRes,
@@ -354,23 +356,19 @@ export const TrainerAssignedMembersAttendance = () => {
       >
         <div className="flex items-center gap-2">
           <Button
-            onClick={() => navigate("/trainer/my-members")}
-            variant="secondary"
+            onClick={() =>
+              navigate(
+                trainerId
+                  ? `/trainer/my-members?trainerId=${trainerId}`
+                  : "/trainer/my-members",
+              )
+            }
+            variant="black"
             size="sm"
             className="rounded-xl! font-semibold!"
           >
-            <LuArrowLeft className="w-4 h-4 mr-1 text-slate-500" />
+            <LuArrowLeft className="w-4 h-4 mr-1" />
             My Members Roster
-          </Button>
-
-          <Button
-            onClick={() => refetch()}
-            variant="secondary"
-            size="sm"
-            className="rounded-xl! p-2!"
-            title="Refresh logs"
-          >
-            <LuRefreshCw className={`w-4 h-4 text-slate-600 dark:text-slate-300 ${isFetching ? "animate-spin" : ""}`} />
           </Button>
         </div>
       </PageHeader>
@@ -379,45 +377,42 @@ export const TrainerAssignedMembersAttendance = () => {
       <KPIGrid columns={3}>
         <KPICard
           title="Total Sessions Logged"
-          value={metrics.totalSessions.toLocaleString()}
-          subtitle="All training visits"
+          value={isLoading ? "..." : metrics.totalSessions.toLocaleString()}
           icon={LuCalendarCheck2}
-          color="indigo"
+          color="blue"
         />
         <KPICard
           title="Currently In Gym"
-          value={metrics.activeInGym.toLocaleString()}
-          subtitle="Active on floor"
+          value={isLoading ? "..." : metrics.activeInGym.toLocaleString()}
           icon={LuActivity}
           color="emerald"
         />
         <KPICard
           title="Avg Session Length"
-          value={`${metrics.avgMinutes} mins`}
-          subtitle="Typical workout time"
+          value={isLoading ? "..." : `${metrics.avgMinutes} mins`}
           icon={LuClock}
-          color="blue"
+          color="amber"
         />
       </KPIGrid>
 
       {/* Filter and Search Toolbar */}
       <Container
         variant="secondary"
-        className="w-full! max-w-full! mx-0! flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-3.5! sm:p-3! rounded-2xl! shadow-xs relative! z-30! overflow-visible!"
+        className="w-full! max-w-full! mx-0! flex flex-col md:flex-row justify-between items-stretch md:items-center p-3.5! sm:p-3! gap-3.5 rounded-2xl! shadow-xs relative! z-30! overflow-visible!"
       >
         {/* Left Side: Search Bar */}
-        <div className="w-full md:w-auto shrink-0">
+        <div className="flex-1 min-w-0">
           <SearchBar
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onClear={() => setSearchQuery("")}
             placeholder="Search records by member, ID, or method..."
-            containerClassName="w-full! sm:w-72!"
+            containerClassName="w-full! md:w-[368px]!"
           />
         </div>
 
         {/* Right Side: Filters */}
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto justify-start md:justify-end">
+        <div className="flex flex-wrap items-center gap-3 justify-end">
           {/* Member Dropdown */}
           <SelectDropdown
             options={memberDropdownOptions}
@@ -460,7 +455,7 @@ export const TrainerAssignedMembersAttendance = () => {
           <button
             type="button"
             onClick={handleTodayClick}
-            className="h-10 px-3.5 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 border border-indigo-200/60 dark:border-indigo-500/30 transition-colors cursor-pointer shrink-0"
+            className="h-10 px-3.5 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-100 border border-indigo-200 dark:border-indigo-400/35 hover:bg-indigo-100 dark:hover:bg-indigo-500/30 transition-colors cursor-pointer shrink-0"
           >
             Today
           </button>

@@ -17,11 +17,16 @@ const SidebarSubmenu = ({
 }: SidebarSubmenuProps) => {
   const location = useLocation();
   const isAnyChildActive =
-    item.children?.some(
+    (item.children?.some(
       (child) =>
         location.pathname === child.location ||
         location.pathname.startsWith(`${child.location}/`),
-    ) ?? false;
+    ) ??
+      false) ||
+    (Boolean(item.location) &&
+      item.location !== "/" &&
+      (location.pathname === item.location ||
+        location.pathname.startsWith(`${item.location}/`)));
 
   const [isOpen, setIsOpen] = useState(isAnyChildActive);
 

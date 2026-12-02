@@ -13,4 +13,11 @@ router.post(
   UploadController.uploadProfileImage,
 );
 
+// Delete unsaved profile image from Cloudinary
+router.delete(
+  "/profile-image",
+  authenticate,
+  UploadController.deleteProfileImage,
+);
+
 export default router;

@@ -6,14 +6,12 @@ import {
   LuMail,
   LuPhone,
   LuClock,
-  LuX,
   LuUser,
   LuCircleCheck,
 } from "react-icons/lu";
 
 import Chip from "@/shared/components/ui/chip/Chip";
 import Button from "@/shared/components/ui/buttons/Button";
-import { getDeterministicGradient } from "@/shared/utils/gradient-colors";
 import { formatDate } from "@/shared/utils/formatDate";
 import type { EnquiryData, EnquiryRoles } from "../types/enquiry.types";
 
@@ -62,13 +60,9 @@ const EnquiryViewModal = ({
     >
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-2xl max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 rounded-3xl shadow-2xl outline-none text-slate-800 dark:text-slate-100 transition-colors duration-200 overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 pb-4 border-b border-slate-100 dark:border-white/10 shrink-0">
+        <div className="flex items-center p-6 pb-4 border-b border-slate-100 dark:border-white/10 shrink-0">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div
-              className={`w-12 h-12 rounded-2xl ${getDeterministicGradient(
-                enquiry.enquiryId || enquiry._id,
-              )} flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0`}
-            >
+            <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/25 text-indigo-600 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-400/35 flex items-center justify-center shadow-xs shrink-0">
               <LuMessageSquareQuote className="w-6 h-6" />
             </div>
 
@@ -89,15 +83,6 @@ const EnquiryViewModal = ({
               </p>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
-            aria-label="Close modal"
-          >
-            <LuX className="w-5 h-5" />
-          </button>
         </div>
 
         {/* Scrollable Content */}
@@ -237,7 +222,7 @@ const EnquiryViewModal = ({
 
             <Button
               type="button"
-              variant="primary"
+              variant="black"
               size="sm"
               onClick={() => onReply(enquiry)}
             >

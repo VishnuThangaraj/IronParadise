@@ -32,17 +32,12 @@ const EnquiryKPI = ({ enquiries, loading = false }: EnquiryKPIProps) => {
     }).length;
   }, [enquiries]);
 
-  const replyRate = total > 0 ? Math.round((replied / total) * 100) : 0;
-
   const kpiData: KPICardProps[] = useMemo(() => {
     return [
       {
         id: "total-enquiries",
         title: "Total Enquiries",
         value: loading ? "..." : String(total),
-        subtitle: "All-time received",
-        change: `${total} total enquiries`,
-        trend: "neutral",
         icon: LuInbox,
         color: "blue",
       },
@@ -50,9 +45,6 @@ const EnquiryKPI = ({ enquiries, loading = false }: EnquiryKPIProps) => {
         id: "pending-enquiries",
         title: "Pending Enquiries",
         value: loading ? "..." : String(pending),
-        subtitle: "Awaiting response",
-        change: pending > 0 ? `${pending} awaiting reply` : "Inbox up to date",
-        trend: pending > 0 ? "down" : "up",
         icon: LuClock,
         color: "amber",
       },
@@ -60,9 +52,6 @@ const EnquiryKPI = ({ enquiries, loading = false }: EnquiryKPIProps) => {
         id: "replied-enquiries",
         title: "Replied Enquiries",
         value: loading ? "..." : String(replied),
-        subtitle: "Successfully answered",
-        change: `${replyRate}% response rate`,
-        trend: replyRate >= 50 ? "up" : "neutral",
         icon: LuCircleCheck,
         color: "emerald",
       },
@@ -70,17 +59,11 @@ const EnquiryKPI = ({ enquiries, loading = false }: EnquiryKPIProps) => {
         id: "today-enquiries",
         title: "Today's Enquiries",
         value: loading ? "..." : String(todayCount),
-        subtitle: "Received today",
-        change:
-          todayCount > 0
-            ? `+${todayCount} new today`
-            : "No inquiries today",
-        trend: todayCount > 0 ? "up" : "neutral",
         icon: LuCalendar,
         color: "violet",
       },
     ];
-  }, [loading, total, pending, replied, todayCount, replyRate]);
+  }, [loading, total, pending, replied, todayCount]);
 
   return <KPIGrid items={kpiData} columns={4} />;
 };

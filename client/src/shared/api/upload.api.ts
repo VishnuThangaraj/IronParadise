@@ -19,12 +19,13 @@ export const uploadProfileImageApi = async (
   const response = await api.post<UploadProfileImageResponse>(
     "/api/upload/profile-image",
     formData,
-    {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    },
   );
 
   return response.data;
+};
+
+export const deleteProfileImageApi = async (url: string): Promise<void> => {
+  await api.delete("/api/upload/profile-image", {
+    data: { url },
+  });
 };

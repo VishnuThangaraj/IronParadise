@@ -77,9 +77,9 @@ const dotColorsMap: Record<ChipVariant, string> = {
 };
 
 const sizeStylesMap: Record<ChipSize, string> = {
-  xs: "px-2.5 py-0.5 text-[11px] gap-1 rounded-full",
-  sm: "px-3 py-1 text-xs gap-1.5 rounded-full",
-  md: "px-3.5 py-1.5 text-xs gap-1.5 rounded-full",
+  xs: "min-h-5.5 px-2.5 py-0.5 text-[11px] gap-1 rounded-full",
+  sm: "min-h-6.5 px-3 py-1 text-xs gap-1.5 rounded-full",
+  md: "min-h-7.5 px-3.5 py-1.5 text-xs gap-1.5 rounded-full",
 };
 
 const dotSizesMap: Record<ChipSize, string> = {
@@ -105,13 +105,13 @@ const Chip = ({
 
   return (
     <span
-      className={`inline-flex items-center justify-center text-center font-semibold border backdrop-blur-md shadow-xs leading-none select-none transition-colors duration-200 ${sizeStyles} ${variantStyles} ${className}`}
+      className={`inline-flex items-center justify-center text-center font-semibold border backdrop-blur-md shadow-xs leading-normal select-none transition-colors duration-200 ${sizeStyles} ${variantStyles} ${className}`}
     >
       {dot && (
         <span className={`${dotSize} rounded-full ${dotColor} shrink-0`} />
       )}
       {icon && <span className="shrink-0 flex items-center">{icon}</span>}
-      {content && <span className="flex items-center">{content}</span>}
+      {content && <span className="inline-flex items-center">{content}</span>}
     </span>
   );
 };

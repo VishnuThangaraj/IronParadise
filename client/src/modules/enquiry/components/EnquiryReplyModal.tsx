@@ -3,7 +3,6 @@ import { Modal } from "@mui/material";
 import {
   LuCornerUpLeft,
   LuSend,
-  LuX,
   LuMail,
   LuQuote,
 } from "react-icons/lu";
@@ -67,11 +66,11 @@ const EnquiryReplyModal = ({
         },
       }}
     >
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-xl max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 rounded-3xl shadow-2xl outline-none text-slate-800 dark:text-slate-100 transition-colors duration-200 overflow-hidden">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-175 max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 rounded-3xl shadow-2xl outline-none text-slate-800 dark:text-slate-100 transition-colors duration-200 overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 pb-4 border-b border-slate-100 dark:border-white/10 shrink-0">
+        <div className="flex items-center p-6 pb-4 border-b border-slate-100 dark:border-white/10 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100 dark:border-indigo-900/60 shadow-xs shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/25 text-indigo-600 dark:text-indigo-200 flex items-center justify-center border border-indigo-200 dark:border-indigo-400/35 shadow-xs shrink-0">
               <LuCornerUpLeft className="w-6 h-6" />
             </div>
             <div className="min-w-0">
@@ -83,16 +82,6 @@ const EnquiryReplyModal = ({
               </p>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isPending}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer disabled:opacity-50"
-            aria-label="Close modal"
-          >
-            <LuX className="w-5 h-5" />
-          </button>
         </div>
 
         {/* Form Body */}
@@ -101,10 +90,10 @@ const EnquiryReplyModal = ({
             {/* Original message reference block */}
             <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-white/10 text-xs space-y-1">
               <div className="flex items-center gap-1.5 font-semibold text-slate-500 dark:text-slate-400">
-                <LuQuote className="w-3.5 h-3.5 text-indigo-500" />
+                <LuQuote className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-200" />
                 <span>Original Message:</span>
               </div>
-              <p className="text-slate-700 dark:text-slate-300 italic line-clamp-2 pl-4 border-l-2 border-indigo-400/60 dark:border-indigo-500/60">
+              <p className="text-slate-700 dark:text-slate-300 italic line-clamp-2 pl-4 border-l-2 border-indigo-400">
                 &ldquo;{enquiry.message}&rdquo;
               </p>
             </div>
@@ -136,8 +125,8 @@ const EnquiryReplyModal = ({
             </div>
 
             {/* Email Dispatch Notice */}
-            <div className="flex items-center gap-2 p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 text-[11.5px] text-indigo-700 dark:text-indigo-300">
-              <LuMail className="w-4 h-4 shrink-0 text-indigo-500" />
+            <div className="flex items-center gap-2 p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-400/35 text-[11.5px] text-indigo-700 dark:text-indigo-100">
+              <LuMail className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-200" />
               <span>
                 Sending this reply will automatically email <span className="font-semibold">{enquiry.email}</span> and mark this enquiry as resolved.
               </span>
@@ -158,7 +147,7 @@ const EnquiryReplyModal = ({
 
             <Button
               type="submit"
-              variant="primary"
+              variant="black"
               size="sm"
               loading={isPending}
               disabled={!message.trim() || isPending}

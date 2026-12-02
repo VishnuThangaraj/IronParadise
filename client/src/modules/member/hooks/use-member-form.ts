@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/shared/components/ui/toast";
 import { useNavigation } from "@/shared/hooks/useNavigation";
 import { getErrorMessage } from "@/shared/utils/error-handler";
+import { uploadProfileImageApi } from "@/shared/api/upload.api";
 import type { SelectOption } from "@/shared/components/ui/dropdown/SelectDropdown";
 import { getMembershipPlans } from "@/modules/membership-plan/api/membership-plan.api";
 import { getTrainers } from "@/modules/trainer/api/trainer.api";
@@ -210,9 +211,9 @@ export const useMemberForm = (initialData?: MemberFormState) => {
 
   const handleSelectChange = (
     field: keyof MemberFormState,
-    value: string,
+    value: string | boolean,
   ) => {
-    if (field === "membershipPlanId") {
+    if (field === "membershipPlanId" && typeof value === "string") {
       setFormData((prev) => {
         let newEndDate = prev.endDate;
         if (value) {
@@ -261,9 +262,38 @@ export const useMemberForm = (initialData?: MemberFormState) => {
     e: FormEvent<HTMLFormElement>,
     isEditMode: boolean,
     memberId?: string,
+    pendingPhotoFile?: File | null,
+    onPhotoUploaded?: () => void,
   ) => {
     e.preventDefault();
     setIsSubmitting(true);
+
+    let resolvedProfileImage = formData.profileImage?.trim() || "";
+    if (pendingPhotoFile) {
+      try {
+        const uploadRes = await uploadProfileImageApi(pendingPhotoFile);
+        if (!uploadRes?.data?.url) {
+          throw new Error(
+            uploadRes?.message || "Failed to upload profile photo",
+          );
+        }
+        resolvedProfileImage = uploadRes.data.url;
+        setFormData((prev) => ({
+          ...prev,
+          profileImage: resolvedProfileImage,
+        }));
+        onPhotoUploaded?.();
+      } catch (err: unknown) {
+        addToast({
+          type: "error",
+          message: getErrorMessage(err, "Failed to upload profile photo"),
+        });
+        setIsSubmitting(false);
+        return;
+      }
+    } else if (resolvedProfileImage.startsWith("blob:")) {
+      resolvedProfileImage = "";
+    }
 
     const hasEmergencyContact =
       formData.emergencyContact?.fullName?.trim() &&
@@ -280,9 +310,11 @@ export const useMemberForm = (initialData?: MemberFormState) => {
       ...(formData.phone?.trim() ? { phone: formData.phone.trim() } : {}),
       ...(formData.dob ? { dob: formData.dob } : {}),
       ...(formData.address?.trim() ? { address: formData.address.trim() } : {}),
-      ...(formData.profileImage?.trim()
-        ? { profileImage: formData.profileImage.trim() }
-        : {}),
+      ...(isEditMode
+        ? { profileImage: resolvedProfileImage }
+        : resolvedProfileImage
+          ? { profileImage: resolvedProfileImage }
+          : {}),
       ...(formData.membershipPlanId?.trim()
         ? { membershipPlanId: formData.membershipPlanId.trim() }
         : {}),

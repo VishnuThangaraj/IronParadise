@@ -171,14 +171,15 @@ export const getTrainerPayrollColumns = (
           <Tooltip title={isPaid ? "Paid in Full" : "Record Payout"} position="top">
             <button
               type="button"
+              disabled={isPaid}
               onClick={(e) => {
                 e.stopPropagation();
-                actions?.onPay?.(trainer);
+                if (!isPaid) actions?.onPay?.(trainer);
               }}
-              className={`p-1.5 rounded-xl border transition-all duration-200 active:scale-90 cursor-pointer ${
+              className={`p-1.5 rounded-xl border transition-all duration-200 ${
                 isPaid
-                  ? "text-slate-400 hover:text-slate-600 border-transparent hover:bg-slate-100 dark:hover:bg-slate-800"
-                  : "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 border-indigo-200/80 dark:border-indigo-800/80 hover:bg-indigo-100"
+                  ? "text-slate-400 dark:text-slate-500 border-transparent opacity-50 cursor-not-allowed"
+                  : "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 border-indigo-200/80 dark:border-indigo-800/80 hover:bg-indigo-100 active:scale-90 cursor-pointer"
               }`}
               aria-label="Process Payment"
             >
@@ -193,7 +194,7 @@ export const getTrainerPayrollColumns = (
                 e.stopPropagation();
                 actions?.onViewReceipts?.(trainer);
               }}
-              className="p-1.5 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-transparent transition-all duration-200 active:scale-90 cursor-pointer"
+              className="p-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-100 border border-indigo-200 dark:border-indigo-400/35 hover:bg-indigo-100 dark:hover:bg-indigo-500/30 transition-all duration-200 active:scale-90 cursor-pointer"
               aria-label="View Receipts"
             >
               <LuReceipt className="w-4 h-4" />

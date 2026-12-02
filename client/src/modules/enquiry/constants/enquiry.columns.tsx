@@ -1,9 +1,8 @@
 import type { GridColDef } from "@mui/x-data-grid";
-import { LuMessageSquareQuote, LuCornerUpLeft, LuEye, LuTrash2 } from "react-icons/lu";
+import { LuCornerUpLeft, LuEye, LuTrash2 } from "react-icons/lu";
 
 import Tooltip from "@/shared/components/ui/tooltip/Tooltip";
 import Chip from "@/shared/components/ui/chip/Chip";
-import { getDeterministicGradient } from "@/shared/utils/gradient-colors";
 import { formatDate } from "@/shared/utils/formatDate";
 import type { EnquiryData, EnquiryRoles } from "../types/enquiry.types";
 
@@ -35,14 +34,7 @@ export const getEnquiryColumns = (
     flex: 0.9,
     minWidth: 140,
     renderCell: (params) => (
-      <div className="flex items-center gap-3 h-full w-full min-w-0 overflow-hidden">
-        <div
-          className={`w-8 h-8 rounded-xl ${getDeterministicGradient(
-            params.row?.enquiryId || params.row?._id || params.value,
-          )} flex items-center justify-center text-white shadow-xs shrink-0`}
-        >
-          <LuMessageSquareQuote className="w-4 h-4" />
-        </div>
+      <div className="flex items-center h-full w-full min-w-0 overflow-hidden">
         <span className="font-bold text-slate-800 dark:text-slate-100 truncate min-w-0 flex-1">
           {params.value}
         </span>
@@ -135,7 +127,7 @@ export const getEnquiryColumns = (
     renderCell: (params) => (
       <div className="flex items-center h-full w-full min-w-0 overflow-hidden">
         <span className="text-xs text-slate-500 dark:text-slate-400 truncate min-w-0 flex-1">
-          {formatDate(params.value)}
+          {formatDate(params.value, false)}
         </span>
       </div>
     ),

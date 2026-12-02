@@ -25,13 +25,6 @@ const paymentStatusFilterOptions = [
   { value: "OVERDUE", label: "Overdue" },
 ];
 
-const employmentFilterOptions = [
-  { value: "all", label: "All Staff" },
-  { value: "active", label: "Active Trainers" },
-  { value: "on_leave", label: "On Leave" },
-  { value: "inactive", label: "Inactive" },
-];
-
 const TrainerPayroll = () => {
   const [activeTab, setActiveTab] = useState<"payroll" | "transactions">("payroll");
 
@@ -45,8 +38,6 @@ const TrainerPayroll = () => {
     setSearchQuery,
     paymentStatusFilter,
     setPaymentStatusFilter,
-    employmentFilter,
-    setEmploymentFilter,
     filteredTrainers,
 
     // Pay Modal
@@ -94,18 +85,19 @@ const TrainerPayroll = () => {
           {/* 4. Search and Filters Toolbar */}
           <Container
             variant="secondary"
-            className="w-full! max-w-full! mx-0! flex flex-col sm:flex-row justify-between items-stretch sm:items-center p-3.5! sm:p-3! rounded-2xl! shadow-xs gap-3 relative! z-30! overflow-visible!"
+            className="w-full! max-w-full! mx-0! flex flex-col md:flex-row justify-between items-stretch md:items-center p-3.5! sm:p-3! gap-3.5 rounded-2xl! shadow-xs relative! z-30! overflow-visible!"
           >
-            <div className="w-full sm:max-w-md">
+            <div className="flex-1 min-w-0">
               <SearchBar
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onClear={() => setSearchQuery("")}
                 placeholder="Search trainers by name, ID, or specialization..."
+                containerClassName="w-full! md:w-[368px]!"
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-4">
+            <div className="flex flex-wrap items-center gap-3 justify-end">
               {/* View Mode Toggle (Table / Grid) */}
               <ViewModeToggle viewMode={viewMode} setViewMode={setViewMode} />
 
@@ -114,14 +106,6 @@ const TrainerPayroll = () => {
                 options={paymentStatusFilterOptions}
                 value={paymentStatusFilter}
                 onChange={setPaymentStatusFilter}
-                icon={<LuFilter className="w-4 h-4" />}
-              />
-
-              {/* Employment Filter */}
-              <SelectDropdown
-                options={employmentFilterOptions}
-                value={employmentFilter}
-                onChange={setEmploymentFilter}
                 icon={<LuFilter className="w-4 h-4" />}
               />
             </div>

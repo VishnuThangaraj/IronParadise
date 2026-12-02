@@ -1,6 +1,5 @@
 import type { GridColDef } from "@mui/x-data-grid";
 import {
-  LuReceipt,
   LuPrinter,
   LuCalendar,
   LuIndianRupee,
@@ -23,15 +22,12 @@ export const getTrainerTransactionsColumns = (
   {
     field: "receiptNumber",
     headerName: "Invoice ID",
-    flex: 1.1,
-    minWidth: 170,
+    flex: 1,
+    minWidth: 150,
     renderCell: (params) => {
       const receipt = params.row;
       return (
-        <div className="flex items-center gap-2.5 h-full w-full min-w-0">
-          <div className="w-7 h-7 min-w-[28px] max-w-[28px] h-[28px] rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900/40 shadow-2xs">
-            <LuReceipt className="w-3.5 h-3.5" />
-          </div>
+        <div className="flex items-center h-full w-full min-w-0 leading-normal">
           <span className="font-mono font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 truncate">
             {receipt.receiptNumber}
           </span>
@@ -90,8 +86,8 @@ export const getTrainerTransactionsColumns = (
     flex: 0.8,
     minWidth: 120,
     renderCell: (params) => (
-      <div className="flex items-center h-full">
-        <span className="font-mono text-xs px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">
+      <div className="flex items-center h-full leading-normal">
+        <span className="inline-flex items-center font-mono text-xs px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold leading-tight">
           {params.value}
         </span>
       </div>
@@ -128,7 +124,9 @@ export const getTrainerTransactionsColumns = (
     field: "paymentMethod",
     headerName: "Payment Mode",
     flex: 0.9,
-    minWidth: 120,
+    minWidth: 130,
+    headerAlign: "center",
+    align: "center",
     renderCell: (params) => {
       const method = String(params.value || "OTHER").toUpperCase();
       let variant: "success" | "info" | "warning" | "primary" | "gray" = "info";
@@ -138,7 +136,7 @@ export const getTrainerTransactionsColumns = (
       if (method === "CHEQUE") variant = "gray";
 
       return (
-        <div className="flex items-center h-full">
+        <div className="flex items-center justify-center h-full w-full">
           <Chip variant={variant} size="xs" label={method} />
         </div>
       );
@@ -147,24 +145,26 @@ export const getTrainerTransactionsColumns = (
   {
     field: "paymentDate",
     headerName: "Date",
-    flex: 1.1,
-    minWidth: 155,
+    flex: 0.95,
+    minWidth: 130,
     renderCell: (params) => (
-      <div className="flex items-center h-full text-xs text-slate-600 dark:text-slate-400 font-mono">
-        {formatDate(params.value as string)}
+      <div className="flex items-center h-full text-xs text-slate-600 dark:text-slate-400 font-mono leading-normal">
+        {formatDate(params.value as string, false)}
       </div>
     ),
   },
   {
     field: "actions",
     headerName: "Action",
-    width: 110,
+    width: 115,
     sortable: false,
     filterable: false,
+    headerAlign: "center",
+    align: "center",
     renderCell: (params) => {
       const receipt = params.row;
       return (
-        <div className="flex items-center justify-end h-full w-full pr-2">
+        <div className="flex items-center justify-center h-full w-full leading-normal">
           <Tooltip title="View & Print Official Invoice">
             <button
               type="button"
@@ -172,7 +172,7 @@ export const getTrainerTransactionsColumns = (
                 e.stopPropagation();
                 actions?.onPrintInvoice?.(receipt);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200/80 dark:border-indigo-800/80 transition-all cursor-pointer shadow-2xs hover:scale-102"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 dark:text-indigo-100 bg-indigo-50 dark:bg-indigo-500/20 hover:bg-indigo-100 dark:hover:bg-indigo-500/30 border border-indigo-200 dark:border-indigo-400/35 transition-all cursor-pointer shadow-2xs leading-tight"
               aria-label="Print Invoice"
             >
               <LuPrinter className="w-3.5 h-3.5" />

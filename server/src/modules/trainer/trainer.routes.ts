@@ -34,27 +34,27 @@ router.get(
   TrainerController.getAllTrainers,
 );
 
-// Fetch members assigned to logged-in trainer
+// Fetch members assigned to logged-in trainer (or specified trainer for admin)
 router.get(
   "/my/assigned-members",
   authenticate,
-  authorize("trainer"),
+  authorize("admin", "trainer"),
   TrainerController.getAssignedMembers,
 );
 
-// Fetch attendance of members assigned to logged-in trainer
+// Fetch attendance of members assigned to logged-in trainer (or specified trainer for admin)
 router.get(
   "/my/assigned-members/attendance",
   authenticate,
-  authorize("trainer"),
+  authorize("admin", "trainer"),
   TrainerController.getAssignedMembersAttendance,
 );
 
-// Fetch logged-in trainer's own payroll & receipts
+// Fetch logged-in trainer's own payroll & receipts (or specified trainer for admin)
 router.get(
   "/my/payroll",
   authenticate,
-  authorize("trainer"),
+  authorize("admin", "trainer"),
   TrainerController.getMyPayroll,
 );
 
@@ -84,6 +84,30 @@ router.get(
   authorize("admin", "trainer"),
   checkPermission("trainers"),
   TrainerController.getAllPayments,
+);
+
+// fetch assigned members for a specific trainer
+router.get(
+  "/:id/assigned-members",
+  authenticate,
+  authorize("admin", "trainer"),
+  TrainerController.getAssignedMembers,
+);
+
+// fetch assigned members attendance for a specific trainer
+router.get(
+  "/:id/assigned-members/attendance",
+  authenticate,
+  authorize("admin", "trainer"),
+  TrainerController.getAssignedMembersAttendance,
+);
+
+// fetch payroll & receipts for a specific trainer
+router.get(
+  "/:id/payroll",
+  authenticate,
+  authorize("admin", "trainer"),
+  TrainerController.getMyPayroll,
 );
 
 // fetch receipts for a specific trainer

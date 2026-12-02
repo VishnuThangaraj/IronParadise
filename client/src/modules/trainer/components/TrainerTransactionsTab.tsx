@@ -4,7 +4,6 @@ import {
   LuIndianRupee,
   LuCreditCard,
   LuFilter,
-  LuRefreshCw,
   LuCalendar,
 } from "react-icons/lu";
 
@@ -12,7 +11,7 @@ import Container from "@/shared/components/ui/containers/Container";
 import SearchBar from "@/shared/components/ui/search/SearchBar";
 import SelectDropdown from "@/shared/components/ui/dropdown/SelectDropdown";
 import DataTable from "@/shared/components/ui/table/DataTable";
-import { KPICard } from "@/shared/components/ui/kpi/KPICard";
+import { KPIGrid, KPICard } from "@/shared/components/ui/kpi";
 
 import useTrainerTransactions from "../hooks/use-trainer-transactions";
 import getTrainerTransactionsColumns from "../constants/trainer-transactions.columns";
@@ -36,27 +35,18 @@ const TrainerTransactionsTab = ({ trainers }: TrainerTransactionsTabProps) => {
   const {
     receipts,
     isLoading,
-    refetch,
     searchQuery,
     setSearchQuery,
     paymentMethodFilter,
     setPaymentMethodFilter,
     salaryMonthFilter,
     setSalaryMonthFilter,
-    salaryMonths,
     metrics,
     selectedReceipt,
     invoiceModalOpen,
     handleOpenInvoice,
     handleCloseInvoice,
   } = useTrainerTransactions({ trainers });
-
-  const monthOptions = useMemo(() => {
-    return [
-      { value: "all", label: "All Salary Cycles" },
-      ...salaryMonths.map((m) => ({ value: m, label: m })),
-    ];
-  }, [salaryMonths]);
 
   const columns = useMemo(
     () =>
@@ -69,54 +59,65 @@ const TrainerTransactionsTab = ({ trainers }: TrainerTransactionsTabProps) => {
   return (
     <div className="flex flex-col gap-6 w-full">
       {/* 1. Transaction Summary KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
+      <KPIGrid columns={3}>
         <KPICard
           title="Total Disbursed"
-          value={`₹${metrics.totalDisbursed.toLocaleString("en-IN")}`}
-          subtitle={`${metrics.totalCount} completed payout${metrics.totalCount === 1 ? "" : "s"}`}
-          icon={<LuIndianRupee className="w-4 h-4" />}
+          value={isLoading ? "..." : `₹${metrics.totalDisbursed.toLocaleString("en-IN")}`}
+          icon={LuIndianRupee}
           color="emerald"
         />
 
         <KPICard
           title="Total Transactions"
-          value={metrics.totalCount}
-          subtitle="All-time salary vouchers"
-          icon={<LuReceipt className="w-4 h-4" />}
+          value={isLoading ? "..." : metrics.totalCount}
+          icon={LuReceipt}
           color="indigo"
         />
 
         <KPICard
           title="Average Payout"
-          value={`₹${metrics.averagePayout.toLocaleString("en-IN")}`}
-          subtitle="Mean per transaction"
-          icon={<LuCreditCard className="w-4 h-4" />}
+          value={isLoading ? "..." : `₹${metrics.averagePayout.toLocaleString("en-IN")}`}
+          icon={LuCreditCard}
           color="blue"
         />
-      </div>
+      </KPIGrid>
 
       {/* 2. Search & Filters Toolbar */}
       <Container
         variant="secondary"
-        className="w-full! max-w-full! mx-0! flex flex-col sm:flex-row justify-between items-stretch sm:items-center p-3.5! sm:p-3! rounded-2xl! shadow-xs gap-3 relative! z-30! overflow-visible!"
+        className="w-full! max-w-full! mx-0! flex flex-col md:flex-row justify-between items-stretch md:items-center p-3.5! sm:p-3! gap-3.5 rounded-2xl! shadow-xs relative! z-30! overflow-visible!"
       >
-        <div className="w-full sm:max-w-md">
+        <div className="flex-1 min-w-0">
           <SearchBar
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onClear={() => setSearchQuery("")}
             placeholder="Search by receipt #, trainer name, staff ID, or txn ref..."
+            containerClassName="w-full! md:w-[368px]!"
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-4">
-          {/* Salary Month Filter */}
-          <SelectDropdown
-            options={monthOptions}
-            value={salaryMonthFilter}
-            onChange={setSalaryMonthFilter}
-            icon={<LuCalendar className="w-4 h-4" />}
-          />
+        <div className="flex flex-wrap items-center gap-3 justify-end">
+          {/* Salary Month & Year Picker */}
+          <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-100/90 dark:bg-slate-800/90 backdrop-blur-md hover:border-slate-300 dark:hover:border-slate-600 transition-all text-xs font-semibold text-slate-800 dark:text-slate-100 shadow-xs h-9">
+            <LuCalendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <input
+              type="month"
+              value={salaryMonthFilter === "all" ? "" : salaryMonthFilter}
+              onChange={(e) => setSalaryMonthFilter(e.target.value || "all")}
+              className="bg-transparent text-slate-700 dark:text-slate-200 text-xs font-medium outline-hidden cursor-pointer"
+              aria-label="Filter by salary month and year"
+            />
+            {salaryMonthFilter !== "all" && (
+              <button
+                type="button"
+                onClick={() => setSalaryMonthFilter("all")}
+                className="text-[10px] font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-1 cursor-pointer"
+              >
+                Clear
+              </button>
+            )}
+          </div>
 
           {/* Payment Method Filter */}
           <SelectDropdown
@@ -125,19 +126,6 @@ const TrainerTransactionsTab = ({ trainers }: TrainerTransactionsTabProps) => {
             onChange={setPaymentMethodFilter}
             icon={<LuFilter className="w-4 h-4" />}
           />
-
-          {/* Refetch Button */}
-          <button
-            type="button"
-            onClick={() => refetch()}
-            className="p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer border border-slate-200/80 dark:border-slate-700/80 shadow-2xs"
-            title="Refresh transactions"
-            aria-label="Refresh transactions"
-          >
-            <LuRefreshCw
-              className={`w-4 h-4 ${isLoading ? "animate-spin text-indigo-500" : ""}`}
-            />
-          </button>
         </div>
       </Container>
 

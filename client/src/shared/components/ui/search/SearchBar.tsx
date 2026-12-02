@@ -17,9 +17,9 @@ const SearchBar = ({
 }: SearchBarProps) => {
   return (
     <div
-      className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-100/90 dark:bg-slate-800/90 backdrop-blur-md hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 focus-within:bg-white dark:focus-within:bg-slate-900 focus-within:border-indigo-500 dark:focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-500/20 dark:focus-within:ring-indigo-400/25 text-slate-900 dark:text-slate-100 text-sm transition-all duration-200 shadow-inner group w-64 md:w-80 ${containerClassName}`}
+      className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-100/90 dark:bg-slate-800/90 backdrop-blur-md hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 focus-within:bg-white dark:focus-within:bg-indigo-500/20 focus-within:border-indigo-500 dark:focus-within:border-indigo-400/35 focus-within:ring-2 focus-within:ring-indigo-500/20 dark:focus-within:ring-indigo-400/20 text-slate-900 dark:text-slate-100 dark:focus-within:text-indigo-100 text-sm transition-all duration-200 shadow-inner group w-64 md:w-80 ${containerClassName}`}
     >
-      <LuSearch className="w-4 h-4 shrink-0 text-slate-500 dark:text-slate-400 group-focus-within:text-indigo-600 dark:group-focus-within:text-indigo-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" />
+      <LuSearch className="w-4 h-4 shrink-0 text-slate-500 dark:text-slate-400 group-focus-within:text-indigo-600 dark:group-focus-within:text-indigo-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" />
       <input
         type="text"
         value={value}

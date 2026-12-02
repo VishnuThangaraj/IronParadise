@@ -8,6 +8,7 @@ import type { AppDispatch } from "@/app/store";
 import { useDispatch, useSelector } from "react-redux";
 
 import { formatDate } from "@/shared/utils/formatDate";
+import { uploadProfileImageApi } from "@/shared/api/upload.api";
 import { useToast } from "@/shared/components/ui/toast";
 import { useNavigation } from "@/shared/hooks/useNavigation";
 import { getErrorMessage } from "@/shared/utils/error-handler";
@@ -61,9 +62,19 @@ const useTrainer = (initialData?: TrainerFormState) => {
     let result = trainers;
 
     if (statusFilter === "active") {
-      result = result.filter((trainer) => trainer.isActive);
+      result = result.filter(
+        (trainer) =>
+          Boolean(trainer.isActive) &&
+          trainer.employmentStatus !== "inactive" &&
+          trainer.employmentStatus !== "terminated",
+      );
     } else if (statusFilter === "inactive") {
-      result = result.filter((trainer) => !trainer.isActive);
+      result = result.filter(
+        (trainer) =>
+          !trainer.isActive ||
+          trainer.employmentStatus === "inactive" ||
+          trainer.employmentStatus === "terminated",
+      );
     }
 
     const query = searchQuery.trim().toLowerCase();
@@ -178,9 +189,38 @@ const useTrainer = (initialData?: TrainerFormState) => {
     e: FormEvent<HTMLFormElement>,
     isEditMode: boolean,
     userId?: string,
+    pendingPhotoFile?: File | null,
+    onPhotoUploaded?: () => void,
   ) => {
     e.preventDefault();
     setIsSubmitting(true);
+
+    let resolvedProfileImage = formData.profileImage?.trim() || "";
+    if (pendingPhotoFile) {
+      try {
+        const uploadRes = await uploadProfileImageApi(pendingPhotoFile);
+        if (!uploadRes?.data?.url) {
+          throw new Error(
+            uploadRes?.message || "Failed to upload profile photo",
+          );
+        }
+        resolvedProfileImage = uploadRes.data.url;
+        setFormData((prev) => ({
+          ...prev,
+          profileImage: resolvedProfileImage,
+        }));
+        onPhotoUploaded?.();
+      } catch (err: unknown) {
+        addToast({
+          type: "error",
+          message: getErrorMessage(err, "Failed to upload profile photo"),
+        });
+        setIsSubmitting(false);
+        return;
+      }
+    } else if (resolvedProfileImage.startsWith("blob:")) {
+      resolvedProfileImage = "";
+    }
 
     const payload: TrainerFormData = {
       fullName: formData.fullName,
@@ -207,7 +247,11 @@ const useTrainer = (initialData?: TrainerFormState) => {
       ...(formData.joinDate ? { joinDate: formData.joinDate } : {}),
       ...(formData.phone ? { phone: formData.phone } : {}),
       ...(formData.address ? { address: formData.address } : {}),
-      ...(formData.profileImage ? { profileImage: formData.profileImage } : {}),
+      ...(isEditMode
+        ? { profileImage: resolvedProfileImage }
+        : resolvedProfileImage
+          ? { profileImage: resolvedProfileImage }
+          : {}),
       emergencyContact:
         formData.emergencyContact?.fullName &&
         formData.emergencyContact?.phone &&
@@ -232,7 +276,7 @@ const useTrainer = (initialData?: TrainerFormState) => {
           message: "Trainer created successfully!",
         });
       }
-      navigate("/trainer");
+      navigate("/trainer/list");
     } catch (err: unknown) {
       addToast({
         type: "error",

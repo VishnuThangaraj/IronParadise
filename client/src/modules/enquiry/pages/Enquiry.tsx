@@ -170,7 +170,7 @@ const Enquiry = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
             onClear={() => setSearchQuery("")}
             placeholder="Search by ID, name, email, phone, or message..."
-            containerClassName="w-full! md:w-80!"
+            containerClassName="w-full! md:w-[368px]!"
           />
         </div>
 

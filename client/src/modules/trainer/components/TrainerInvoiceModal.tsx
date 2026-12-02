@@ -110,7 +110,59 @@ const TrainerInvoiceModal = ({
       : "Fitness Specialist";
 
   const handlePrint = () => {
-    window.print();
+    const printEl = document.getElementById("printable-trainer-invoice");
+    if (!printEl) {
+      window.print();
+      return;
+    }
+
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow?.document;
+    if (!doc || !iframe.contentWindow) {
+      document.body.removeChild(iframe);
+      window.print();
+      return;
+    }
+
+    const styles = Array.from(
+      document.querySelectorAll('style, link[rel="stylesheet"]'),
+    )
+      .map((el) => el.outerHTML)
+      .join("\n");
+
+    doc.open();
+    doc.write(`<!doctype html>
+      <html>
+        <head>
+          <title>Invoice - ${receipt.receiptNumber}</title>
+          ${styles}
+          <style>
+            @page { size: auto; margin: 12mm; }
+            body { background: #ffffff !important; color: #0f172a !important; margin: 0; padding: 0; }
+            #printable-trainer-invoice { border: none !important; box-shadow: none !important; padding: 0 !important; }
+          </style>
+        </head>
+        <body>${printEl.outerHTML}</body>
+      </html>`);
+    doc.close();
+
+    iframe.onload = () => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+      setTimeout(() => {
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
+      }, 1000);
+    };
   };
 
   return (
@@ -126,17 +178,19 @@ const TrainerInvoiceModal = ({
         },
       }}
     >
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95%] max-w-2xl max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl outline-none overflow-hidden transition-colors duration-200">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95%] max-w-2xl max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl outline-none overflow-hidden transition-colors duration-200">
         {/* On-screen Action Toolbar (Hidden during print) */}
         <div className="no-print flex items-center justify-between p-4 px-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 shrink-0">
-          <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-            <LuReceipt className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+          <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+            <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-500/25 text-indigo-600 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-400/35 flex items-center justify-center shrink-0">
+              <LuReceipt className="w-4 h-4" />
+            </div>
             <span className="font-bold text-sm">Disbursement Voucher / Invoice Preview</span>
           </div>
 
           <div className="flex items-center gap-3">
             <Button
-              variant="primary"
+              variant="black"
               size="sm"
               type="button"
               onClick={handlePrint}
@@ -145,20 +199,11 @@ const TrainerInvoiceModal = ({
               <LuPrinter className="w-4 h-4" />
               <span>Print Invoice</span>
             </Button>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
-              aria-label="Close"
-            >
-              <LuX className="w-5 h-5" />
-            </button>
           </div>
         </div>
 
         {/* Scrollable Printable Invoice Content */}
-        <div className="p-6 sm:p-8 overflow-y-auto flex-1 bg-white text-slate-800 select-text">
+        <div className="p-6 sm:p-8 overflow-y-auto flex-1 bg-white text-slate-800 select-text [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           <div
             id="printable-trainer-invoice"
             className="w-full bg-white text-slate-900 p-6 sm:p-8 border border-slate-200 rounded-2xl shadow-xs space-y-6"
@@ -188,13 +233,7 @@ const TrainerInvoiceModal = ({
               </div>
 
               {/* Receipt / Invoice Identifier */}
-              <div className="sm:text-right shrink-0">
-                <span className="inline-block px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-300 rounded-full text-xs font-bold uppercase tracking-wider mb-1.5">
-                  <span className="inline-flex items-center gap-1">
-                    <LuCheck className="w-3.5 h-3.5" />
-                    DISBURSED & PAID
-                  </span>
-                </span>
+              <div className="sm:text-right shrink-0 space-y-1">
                 <div className="flex items-center sm:justify-end gap-1.5 font-mono text-base font-extrabold text-slate-900">
                   <span className="text-slate-500 font-sans text-xs font-semibold uppercase">Invoice ID:</span>
                   <span>{receipt.receiptNumber}</span>
@@ -224,24 +263,24 @@ const TrainerInvoiceModal = ({
               </div>
 
               {/* Right Column: Payment Details */}
-              <div className="space-y-1.5 sm:border-l sm:border-slate-200 sm:pl-6">
+              <div className="space-y-2 sm:border-l sm:border-slate-200 sm:pl-6">
                 <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1">
                   <LuCreditCard className="w-3.5 h-3.5 text-indigo-600" />
                   DISBURSEMENT PARTICULARS
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-slate-500">Salary Cycle:</span>
                   <span className="font-bold text-slate-900">{receipt.salaryMonth}</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-slate-500">Payment Mode:</span>
                   <span className="font-bold text-indigo-700 uppercase bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 text-[11px]">
                     {receipt.paymentMethod}
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-slate-500">Reference / Txn:</span>
-                  <span className="font-mono font-medium text-slate-700">
+                  <span className="font-mono font-medium text-slate-700 truncate">
                     {receipt.transactionId || "N/A"}
                   </span>
                 </div>
@@ -346,24 +385,6 @@ const TrainerInvoiceModal = ({
               This invoice is a computer-generated voucher and serves as official proof of payment. For inquiries, contact accounts@ironparadise.com.
             </div>
           </div>
-        </div>
-
-        {/* Modal Bottom Footer (Hidden during print) */}
-        <div className="no-print p-4 px-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3 shrink-0 bg-slate-50/50 dark:bg-slate-900/50">
-          <Button variant="secondary" size="sm" type="button" onClick={onClose}>
-            Close
-          </Button>
-
-          <Button
-            variant="primary"
-            size="sm"
-            type="button"
-            onClick={handlePrint}
-            className="flex items-center gap-1.5"
-          >
-            <LuPrinter className="w-4 h-4" />
-            <span>Print Invoice</span>
-          </Button>
         </div>
       </div>
     </Modal>

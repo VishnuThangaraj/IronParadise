@@ -194,22 +194,25 @@ const TrainerPayrollGrid = ({
                 variant={isPaid ? "secondary" : "primary"}
                 size="sm"
                 type="button"
-                onClick={() => onPay?.(trainer)}
-                className="flex-1 py-2 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5"
+                disabled={isPaid}
+                onClick={() => {
+                  if (!isPaid) onPay?.(trainer);
+                }}
+                className="flex-1 py-2 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <LuCreditCard className="w-3.5 h-3.5" />
                 <span>{isPaid ? "Paid" : "Pay Salary"}</span>
               </Button>
 
               <Button
-                variant="secondary"
+                variant="sky"
                 size="sm"
                 type="button"
                 onClick={() => onViewReceipts?.(trainer)}
                 className="px-3 py-2 text-xs font-semibold flex items-center justify-center gap-1.5"
                 title="View Receipts"
               >
-                <LuReceipt className="w-3.5 h-3.5 text-slate-500" />
+                <LuReceipt className="w-3.5 h-3.5" />
                 <span>Receipts</span>
               </Button>
             </div>

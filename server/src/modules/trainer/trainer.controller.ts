@@ -6,6 +6,30 @@ import TrainerPaymentService from "./trainer-payment/trainer-payment.service.js"
 import AppError from "../../shared/errors/AppError.js";
 import { sendResponse } from "../../shared/utils/response.js";
 
+const resolveTargetTrainerId = (req: Request): string => {
+  const paramId =
+    typeof req.params.id === "string" ? req.params.id.trim() : "";
+  const queryId =
+    typeof req.query.trainerId === "string" ? req.query.trainerId.trim() : "";
+  const requestedId = paramId || (req.user?.role === "admin" ? queryId : "");
+
+  if (requestedId) {
+    if (
+      req.user?.role === "trainer" &&
+      requestedId.toUpperCase() !== req.user.userId?.toUpperCase()
+    ) {
+      throw new AppError("Access denied", 403);
+    }
+    return requestedId;
+  }
+
+  if (!req.user?.userId) {
+    throw new AppError("Authentication required", 401);
+  }
+
+  return req.user.userId;
+};
+
 class TrainerController {
   // create trainer
   public async createTrainer(
@@ -190,17 +214,14 @@ class TrainerController {
     }
   }
 
-  // Fetch members assigned to logged-in trainer
+  // Fetch members assigned to logged-in trainer or target trainer
   public async getAssignedMembers(
     req: Request,
     res: Response,
     next: NextFunction,
   ): Promise<void> {
     try {
-      const trainerId = req.user?.userId;
-      if (!trainerId) {
-        return sendResponse(res, 401, "Authentication required");
-      }
+      const trainerId = resolveTargetTrainerId(req);
       const search = req.query.search as string | undefined;
       const status = req.query.status as string | undefined;
 
@@ -220,17 +241,14 @@ class TrainerController {
     }
   }
 
-  // Fetch attendance records of members assigned to logged-in trainer
+  // Fetch attendance records of members assigned to logged-in trainer or target trainer
   public async getAssignedMembersAttendance(
     req: Request,
     res: Response,
     next: NextFunction,
   ): Promise<void> {
     try {
-      const trainerId = req.user?.userId;
-      if (!trainerId) {
-        return sendResponse(res, 401, "Authentication required");
-      }
+      const trainerId = resolveTargetTrainerId(req);
       const memberId = req.query.memberId as string | undefined;
       const startDate = req.query.startDate as string | undefined;
       const endDate = req.query.endDate as string | undefined;
@@ -261,17 +279,14 @@ class TrainerController {
     }
   }
 
-  // Fetch logged-in trainer's personal payroll and payment vouchers
+  // Fetch personal payroll and payment vouchers for logged-in or target trainer
   public async getMyPayroll(
     req: Request,
     res: Response,
     next: NextFunction,
   ): Promise<void> {
     try {
-      const trainerId = req.user?.userId;
-      if (!trainerId) {
-        return sendResponse(res, 401, "Authentication required");
-      }
+      const trainerId = resolveTargetTrainerId(req);
 
       const result = await TrainerService.getMyPayroll(trainerId);
       sendResponse(

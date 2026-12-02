@@ -19,8 +19,8 @@ import { getTrainerColumns } from "@/modules/trainer/constants/trainer.columns";
 
 const statusFilterOptions = [
   { value: "all", label: "All Statuses" },
-  { value: "active", label: "Active Plans" },
-  { value: "inactive", label: "Inactive Plans" },
+  { value: "active", label: "Active Trainers" },
+  { value: "inactive", label: "Inactive Trainers" },
 ];
 
 const TrainerList = () => {
@@ -58,10 +58,13 @@ const TrainerList = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Trainers" description="Manage your gym's trainers.">
+      <PageHeader
+        title="Trainers"
+        description="Manage, review, and update your gym's trainers, specialties, and schedules."
+      >
         <div className="justify-center align-center">
           <Button
-            variant="primary"
+            variant="black"
             className="font-semibold text-sm px-4!"
             onClick={handleNavigateToAdd}
             aria-label="Add Trainer"
@@ -76,17 +79,18 @@ const TrainerList = () => {
       <TrainerKPI />
       <Container
         variant="secondary"
-        className="w-full! max-w-full! mx-0! flex justify-between items-center p-3.5! sm:p-3! rounded-2xl! shadow-xs relative! z-30! overflow-visible!"
+        className="w-full! max-w-full! mx-0! flex flex-col md:flex-row justify-between items-stretch md:items-center p-3.5! sm:p-3! gap-3.5 rounded-2xl! shadow-xs relative! z-30! overflow-visible!"
       >
-        <div>
+        <div className="flex-1 min-w-0">
           <SearchBar
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onClear={() => setSearchQuery("")}
             placeholder="Search trainers by id, name, email or phone..."
+            containerClassName="w-full! md:w-[368px]!"
           />
         </div>
-        <div className="flex justify-between gap-6 items-center">
+        <div className="flex flex-wrap items-center gap-3 justify-end">
           {/* View Mode */}
           <ViewModeToggle viewMode={viewMode} setViewMode={setViewMode} />
           {/* Filters */}

@@ -120,16 +120,21 @@ export const getTrainerDashboardOverview = async (): Promise<TrainerDashboardRes
 export const getTrainerAssignedMembers = async (params?: {
   search?: string;
   status?: string;
+  trainerId?: string;
 }): Promise<AssignedMembersResponse> => {
-  const response = await api.get<AssignedMembersResponse>(
-    "/api/trainer/my/assigned-members",
-    { params },
-  );
+  const { trainerId, ...queryParams } = params ?? {};
+  const url = trainerId
+    ? `/api/trainer/${trainerId}/assigned-members`
+    : "/api/trainer/my/assigned-members";
+  const response = await api.get<AssignedMembersResponse>(url, {
+    params: queryParams,
+  });
   return response.data;
 };
 
 // Trainer Assigned Members Attendance
 export const getAssignedMembersAttendance = async (params?: {
+  trainerId?: string;
   memberId?: string;
   startDate?: string;
   endDate?: string;
@@ -137,17 +142,23 @@ export const getAssignedMembersAttendance = async (params?: {
   page?: number;
   limit?: number;
 }): Promise<AssignedMembersAttendanceResponse> => {
-  const response = await api.get<AssignedMembersAttendanceResponse>(
-    "/api/trainer/my/assigned-members/attendance",
-    { params },
-  );
+  const { trainerId, ...queryParams } = params ?? {};
+  const url = trainerId
+    ? `/api/trainer/${trainerId}/assigned-members/attendance`
+    : "/api/trainer/my/assigned-members/attendance";
+  const response = await api.get<AssignedMembersAttendanceResponse>(url, {
+    params: queryParams,
+  });
   return response.data;
 };
 
 // Trainer Self Payroll
-export const getTrainerSelfPayroll = async (): Promise<TrainerPayrollResponse> => {
-  const response = await api.get<TrainerPayrollResponse>(
-    "/api/trainer/my/payroll",
-  );
+export const getTrainerSelfPayroll = async (
+  trainerId?: string,
+): Promise<TrainerPayrollResponse> => {
+  const url = trainerId
+    ? `/api/trainer/${trainerId}/payroll`
+    : "/api/trainer/my/payroll";
+  const response = await api.get<TrainerPayrollResponse>(url);
   return response.data;
 };

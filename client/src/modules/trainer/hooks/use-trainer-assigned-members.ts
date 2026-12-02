@@ -4,7 +4,7 @@ import { trainerKeys } from "../trainer.keys";
 import type { AssignedMembersResponse } from "../types/trainer.types";
 
 export const useTrainerAssignedMembers = (
-  params?: { search?: string; status?: string },
+  params?: { search?: string; status?: string; trainerId?: string },
   options?: Omit<
     UseQueryOptions<AssignedMembersResponse, Error>,
     "queryKey" | "queryFn"

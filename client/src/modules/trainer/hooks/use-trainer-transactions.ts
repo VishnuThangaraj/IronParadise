@@ -91,9 +91,30 @@ export const useTrainerTransactions = ({
       );
     }
 
-    // Salary month filter
-    if (salaryMonthFilter !== "all") {
-      result = result.filter((r) => r.salaryMonth === salaryMonthFilter);
+    // Salary month filter (supports "YYYY-MM" from <input type="month"> or exact match)
+    if (salaryMonthFilter && salaryMonthFilter !== "all") {
+      const monthMatch = /^(\d{4})-(\d{2})$/.exec(salaryMonthFilter);
+      if (monthMatch) {
+        const year = Number(monthMatch[1]);
+        const monthIdx = Number(monthMatch[2]) - 1;
+        const dateObj = new Date(year, monthIdx, 1);
+        const longLabel = dateObj
+          .toLocaleDateString("en-US", { month: "long", year: "numeric" })
+          .toLowerCase();
+        const shortLabel = dateObj
+          .toLocaleDateString("en-US", { month: "short", year: "numeric" })
+          .toLowerCase();
+        result = result.filter((r) => {
+          const val = (r.salaryMonth || "").trim().toLowerCase();
+          return (
+            val === salaryMonthFilter.toLowerCase() ||
+            val === longLabel ||
+            val === shortLabel
+          );
+        });
+      } else {
+        result = result.filter((r) => r.salaryMonth === salaryMonthFilter);
+      }
     }
 
     // Search query

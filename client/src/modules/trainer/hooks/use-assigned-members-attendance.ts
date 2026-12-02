@@ -5,6 +5,7 @@ import type { AssignedMembersAttendanceResponse } from "../types/trainer.types";
 
 export const useAssignedMembersAttendance = (
   params?: {
+    trainerId?: string;
     memberId?: string;
     startDate?: string;
     endDate?: string;

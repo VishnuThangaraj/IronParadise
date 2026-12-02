@@ -1,10 +1,9 @@
 import type { GridColDef } from "@mui/x-data-grid";
 
-import { LuUserCheck } from "react-icons/lu";
 import { FiEdit2, FiTrash2, FiEye } from "react-icons/fi";
 
 import Tooltip from "@/shared/components/ui/tooltip/Tooltip";
-import { getDeterministicGradient } from "@/shared/utils/gradient-colors";
+import TrainerAvatar from "@/modules/trainer/components/TrainerAvatar";
 
 import { Trainer } from "@/modules/trainer/types/trainer.types";
 
@@ -24,13 +23,11 @@ export const getTrainerColumns = (
     minWidth: 130,
     renderCell: (params) => (
       <div className="flex items-center gap-3 h-full w-full min-w-0 overflow-hidden">
-        <div
-          className={`w-8 h-8 rounded-xl ${getDeterministicGradient(
-            params.row?.userId || params.row?._id || params.value,
-          )} flex items-center justify-center text-white shadow-xs shrink-0`}
-        >
-          <LuUserCheck className="w-4 h-4" />
-        </div>
+        <TrainerAvatar
+          profileImage={params.row?.profileImage}
+          name={params.row?.fullName || params.value}
+          size="sm"
+        />
         <span className="font-semibold text-slate-800 dark:text-slate-100 truncate min-w-0 flex-1">
           {params.value}
         </span>

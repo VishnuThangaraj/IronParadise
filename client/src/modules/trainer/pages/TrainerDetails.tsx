@@ -28,6 +28,8 @@ import { useToast } from "@/shared/components/ui/toast";
 import { uploadProfileImageApi } from "@/shared/api/upload.api";
 import { getInitials } from "@/shared/hooks/getInitials";
 
+import { selectUser } from "@/modules/auth/redux/auth.selector";
+import TrainerPaymentReceiptsModal from "../components/TrainerPaymentReceiptsModal";
 import { fetchTrainerById, updateTrainer } from "../redux/trainer.thunks";
 import {
   selectCurrentTrainer,
@@ -39,11 +41,16 @@ import useTrainerDelete from "../hooks/use-trainer.delete";
 const TrainerDetails = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
-  const { id } = useParams<{ id?: string }>();
+  const { userId: routeUserId } = useParams<{ userId?: string }>();
+  const id = routeUserId;
 
+  const authUser = useSelector(selectUser);
+  const isAdmin = authUser?.role?.toLowerCase() === "admin";
   const trainer = useSelector(selectCurrentTrainer);
   const loading = useSelector(selectTrainerLoading);
   const error = useSelector(selectTrainerError);
+
+  const [receiptsModalOpen, setReceiptsModalOpen] = useState(false);
 
   const {
     isDeleting,
@@ -248,7 +255,7 @@ const TrainerDetails = () => {
                       fileInputRef.current?.click();
                     }
                   }}
-                  className="w-20 h-20 rounded-full border-4 border-white dark:border-slate-900 bg-linear-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-md overflow-hidden select-none shrink-0 z-10 cursor-pointer relative"
+                  className="w-20 h-20 rounded-full border-4 border-white dark:border-slate-900 ring-1 ring-indigo-400/35 bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-200 flex items-center justify-center shadow-md overflow-hidden select-none shrink-0 z-10 cursor-pointer relative"
                   title="Click to change photo"
                 >
                   {trainer?.profileImage ? (
@@ -258,21 +265,21 @@ const TrainerDetails = () => {
                       alt={trainer?.fullName || "Trainer"}
                     />
                   ) : (
-                    <span className="text-white font-extrabold text-2xl tracking-wider">
+                    <span className="font-extrabold text-2xl tracking-wider">
                       {trainer?.fullName ? getInitials(trainer.fullName) : "TR"}
                     </span>
                   )}
 
                   {/* Hover Camera Overlay */}
                   {!isUploadingPhoto && !loading && (
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/avatar:opacity-100 transition-opacity flex items-center justify-center text-white backdrop-blur-xs">
+                    <div className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover/avatar:opacity-100 transition-opacity flex items-center justify-center text-white backdrop-blur-xs">
                       <LuCamera size={20} className="drop-shadow-md" />
                     </div>
                   )}
 
                   {/* Loading Spinner Overlay */}
                   {isUploadingPhoto && (
-                    <div className="absolute inset-0 bg-slate-950/70 flex items-center justify-center z-20">
+                    <div className="absolute inset-0 rounded-full bg-slate-950/70 flex items-center justify-center z-20">
                       <LuLoader size={22} className="animate-spin text-white" />
                     </div>
                   )}
@@ -312,7 +319,7 @@ const TrainerDetails = () => {
                   {trainer?.fullName || "---"}
                 </h3>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="inline-block uppercase text-indigo-600 dark:text-indigo-400 text-xs font-bold tracking-wider font-mono">
+                  <span className="inline-block uppercase text-indigo-700 dark:text-indigo-200 text-xs font-bold tracking-wider font-mono">
                     ID: {trainer?.userId || "---"}
                   </span>
                   <span className="text-slate-400 text-xs">• {trainer?.qualification || "Certified Coach"}</span>
@@ -322,19 +329,19 @@ const TrainerDetails = () => {
               {/* Contact Information */}
               <div className="flex flex-col gap-2.5 text-xs text-slate-600 dark:text-slate-300">
                 <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-indigo-500/20 dark:bg-indigo-500/25 border border-indigo-400/35 text-indigo-700 dark:text-indigo-200 flex items-center justify-center shrink-0">
                     <LuMail className="w-3.5 h-3.5" />
                   </div>
                   <span className="truncate">{trainer?.email || "---"}</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-indigo-500/20 dark:bg-indigo-500/25 border border-indigo-400/35 text-indigo-700 dark:text-indigo-200 flex items-center justify-center shrink-0">
                     <LuPhone className="w-3.5 h-3.5" />
                   </div>
                   <span className="font-mono">{trainer?.phone || "---"}</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-indigo-500/20 dark:bg-indigo-500/25 border border-indigo-400/35 text-indigo-700 dark:text-indigo-200 flex items-center justify-center shrink-0">
                     <IoLocationOutline className="w-4 h-4" />
                   </div>
                   <span>{trainer?.address || "---"}</span>
@@ -421,7 +428,13 @@ const TrainerDetails = () => {
 
               {/* Assigned Members Quick Shortcut */}
               <div
-                onClick={() => navigate("/trainer/my-members")}
+                onClick={() =>
+                  navigate(
+                    targetId
+                      ? `/trainer/my-members?trainerId=${targetId}`
+                      : "/trainer/my-members",
+                  )
+                }
                 className="group flex items-center justify-between gap-3.5 p-4 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-white/5 backdrop-blur-md hover:border-indigo-500/40 hover:shadow-md cursor-pointer transition-all"
               >
                 <div className="flex items-center gap-3.5 min-w-0 flex-1">
@@ -451,7 +464,7 @@ const TrainerDetails = () => {
                       key={i}
                       className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60"
                     >
-                      ⚡ {spec}
+                      {spec}
                     </span>
                   ))
                 ) : (
@@ -486,7 +499,13 @@ const TrainerDetails = () => {
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => navigate("/trainer/members-attendance")}
+                onClick={() =>
+                  navigate(
+                    targetId
+                      ? `/trainer/members-attendance?trainerId=${targetId}`
+                      : "/trainer/members-attendance",
+                  )
+                }
                 className="font-semibold"
               >
                 <LuCalendarCheck2 className="w-4 h-4 mr-1.5 text-indigo-500" />
@@ -495,7 +514,17 @@ const TrainerDetails = () => {
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => navigate("/trainer/payroll")}
+                onClick={() => {
+                  if (isAdmin) {
+                    navigate(
+                      targetId
+                        ? `/trainer/payroll?trainerId=${targetId}`
+                        : "/trainer/payroll",
+                    );
+                  } else {
+                    setReceiptsModalOpen(true);
+                  }
+                }}
                 className="font-semibold"
               >
                 <LuDollarSign className="w-4 h-4 mr-1.5 text-emerald-500" />
@@ -505,6 +534,13 @@ const TrainerDetails = () => {
           </Container>
         </div>
       )}
+
+      {/* Payment Receipts Modal (for non-admin trainer self-view) */}
+      <TrainerPaymentReceiptsModal
+        open={receiptsModalOpen}
+        trainer={trainer}
+        onClose={() => setReceiptsModalOpen(false)}
+      />
 
       {/* Delete Confirmation Modal */}
       <DeleteModal

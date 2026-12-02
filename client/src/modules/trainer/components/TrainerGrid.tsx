@@ -1,3 +1,4 @@
+import { useState, useEffect, useMemo } from "react";
 import {
   LuAward,
   LuClock,
@@ -13,8 +14,9 @@ import {
 import Button from "@/shared/components/ui/buttons/Button";
 import Chip from "@/shared/components/ui/chip/Chip";
 import Container from "@/shared/components/ui/containers/Container";
+import Pagination from "@/shared/components/ui/pagination/Pagination";
 import Tooltip from "@/shared/components/ui/tooltip/Tooltip";
-import { getDeterministicGradient } from "@/shared/utils/gradient-colors";
+import TrainerAvatar from "./TrainerAvatar";
 
 import type { Trainer } from "../types/trainer.types";
 
@@ -44,6 +46,8 @@ const getTrainerStatusChip = (trainer: Trainer) => {
   }
 };
 
+const PAGE_SIZE = 9;
+
 const TrainerGrid = ({
   rows = [],
   loading = false,
@@ -51,6 +55,17 @@ const TrainerGrid = ({
   onEdit,
   onDelete,
 }: TrainerGridProps) => {
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [rows.length]);
+
+  const paginatedRows = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return rows.slice(start, start + PAGE_SIZE);
+  }, [rows, currentPage]);
+
   if (loading && rows.length === 0) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 w-full">
@@ -83,11 +98,9 @@ const TrainerGrid = ({
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 w-full">
-      {rows.map((trainer) => {
-        const initial = trainer.fullName
-          ? trainer.fullName.charAt(0).toUpperCase()
-          : "T";
+    <div className="flex flex-col gap-6 w-full">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 w-full">
+        {paginatedRows.map((trainer) => {
         const specializations = Array.isArray(trainer.specialization)
           ? trainer.specialization.filter(Boolean)
           : [];
@@ -112,29 +125,11 @@ const TrainerGrid = ({
               {/* Header: Avatar, Name, ID & Status */}
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-12 h-12 min-w-[48px] max-w-[48px] min-h-[48px] max-h-[48px] rounded-2xl overflow-hidden shrink-0 border border-slate-200 dark:border-slate-700 shadow-xs relative flex items-center justify-center bg-slate-100 dark:bg-slate-800">
-                    {trainer.profileImage ? (
-                      <img
-                        src={trainer.profileImage}
-                        alt={trainer.fullName}
-                        width={48}
-                        height={48}
-                        className="w-full h-full object-cover block"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLElement).style.display = "none";
-                        }}
-                      />
-                    ) : null}
-                    <div
-                      className={`w-full h-full ${getDeterministicGradient(
-                        trainer.userId || trainer._id,
-                      )} flex items-center justify-center text-white text-base font-bold ${
-                        trainer.profileImage ? "absolute inset-0 -z-10" : ""
-                      }`}
-                    >
-                      {initial}
-                    </div>
-                  </div>
+                  <TrainerAvatar
+                    profileImage={trainer.profileImage}
+                    name={trainer.fullName}
+                    size="md"
+                  />
 
                   <div className="min-w-0">
                     <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate tracking-tight">
@@ -190,6 +185,7 @@ const TrainerGrid = ({
                         variant="primary"
                         size="xs"
                         label={spec}
+                        className="bg-indigo-500/20! text-indigo-700! dark:text-indigo-100! border-indigo-400/35!"
                       />
                     ))}
                     {remainingSpecializations > 0 && (
@@ -247,6 +243,15 @@ const TrainerGrid = ({
           </Container>
         );
       })}
+      </div>
+
+      <Pagination
+        currentPage={currentPage}
+        totalItems={rows.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setCurrentPage}
+        itemLabel="trainers"
+      />
     </div>
   );
 };

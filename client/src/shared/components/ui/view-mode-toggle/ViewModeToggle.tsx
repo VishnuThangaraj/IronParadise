@@ -18,8 +18,8 @@ const ViewModeToggle = ({
         type="button"
         className={`flex items-center justify-center p-2 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
           viewMode === "list"
-            ? "bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs scale-100"
-            : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-700/50"
+            ? "bg-white dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-100 border border-indigo-200 dark:border-indigo-400/35 shadow-xs scale-100"
+            : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-700/50 border border-transparent"
         }`}
       >
         <LuList className="w-4 h-4" />
@@ -30,8 +30,8 @@ const ViewModeToggle = ({
         type="button"
         className={`flex items-center justify-center p-2 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
           viewMode === "grid"
-            ? "bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs scale-100"
-            : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-700/50"
+            ? "bg-white dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-100 border border-indigo-200 dark:border-indigo-400/35 shadow-xs scale-100"
+            : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-700/50 border border-transparent"
         }`}
       >
         <LuLayoutGrid className="w-4 h-4" />

@@ -69,9 +69,9 @@ const TrainerPaymentReceiptsModal = ({
         },
       }}
     >
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-xl max-h-[85vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-2xl outline-none text-slate-800 dark:text-slate-100 transition-colors duration-200 overflow-hidden">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-[634px] max-h-[85vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-2xl outline-none text-slate-800 dark:text-slate-100 transition-colors duration-200 overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-5 sm:p-6 pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
+        <div className="flex items-center p-5 sm:p-6 pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100 dark:border-indigo-900/40 shadow-xs shrink-0">
               <LuReceipt className="w-5 h-5" />
@@ -86,15 +86,6 @@ const TrainerPaymentReceiptsModal = ({
               </p>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            aria-label="Close modal"
-          >
-            <LuX className="w-5 h-5" />
-          </button>
         </div>
 
         {/* Trainer & Total Disbursed Summary Bar */}
@@ -139,7 +130,7 @@ const TrainerPaymentReceiptsModal = ({
         </div>
 
         {/* Scrollable Receipts List */}
-        <div className="p-5 sm:p-6 space-y-3.5 overflow-y-auto flex-1">
+        <div className="p-5 sm:p-6 space-y-3.5 overflow-y-auto flex-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {isLoading ? (
             <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-400 text-xs">
               <LuLoader className="w-6 h-6 animate-spin text-indigo-500" />
@@ -227,34 +218,6 @@ const TrainerPaymentReceiptsModal = ({
                 )}
               </div>
             ))
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0 bg-slate-50/50 dark:bg-slate-900/50">
-          <Button
-            variant="secondary"
-            size="sm"
-            type="button"
-            onClick={onClose}
-          >
-            Close
-          </Button>
-
-          {onPayAgain && (
-            <Button
-              variant="primary"
-              size="sm"
-              type="button"
-              onClick={() => {
-                onClose();
-                onPayAgain(trainer);
-              }}
-              className="flex items-center gap-1.5"
-            >
-              <LuCreditCard className="w-4 h-4" />
-              <span>Record New Payout</span>
-            </Button>
           )}
         </div>
       </div>

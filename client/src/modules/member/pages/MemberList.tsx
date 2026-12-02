@@ -14,6 +14,8 @@ import ViewModeToggle from "@/shared/components/ui/view-mode-toggle/ViewModeTogg
 
 import { useMemberFetch } from "../hooks/use-member.fetch";
 import { useMemberDelete } from "../hooks/use-member.delete";
+import MemberKPI from "../components/MemberKPI";
+import MemberGrid from "../components/MemberGrid";
 import { getMemberColumns } from "../constants/member.columns";
 
 const statusFilterOptions = [
@@ -119,10 +121,13 @@ const MemberList = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Members" description="Manage your gym's members.">
+      <PageHeader
+        title="Members"
+        description="Manage, review, and update your gym's members, memberships, and plans."
+      >
         <div className="justify-center align-center">
           <Button
-            variant="primary"
+            variant="black"
             className="font-semibold text-sm px-4!"
             onClick={handleNavigateToAdd}
             aria-label="Add Member"
@@ -134,20 +139,26 @@ const MemberList = () => {
         </div>
       </PageHeader>
 
+      {/* KPI */}
+      <MemberKPI />
+
       <Container
         variant="secondary"
-        className="w-full! max-w-full! mx-0! flex justify-between items-center p-3.5! sm:p-3! rounded-2xl! shadow-xs relative! z-30! overflow-visible!"
+        className="w-full! max-w-full! mx-0! flex flex-col md:flex-row justify-between items-stretch md:items-center p-3.5! sm:p-3! gap-3.5 rounded-2xl! shadow-xs relative! z-30! overflow-visible!"
       >
-        <div>
+        <div className="flex-1 min-w-0">
           <SearchBar
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onClear={() => setSearchQuery("")}
             placeholder="Search members by id, name, email or phone..."
+            containerClassName="w-full! md:w-[368px]!"
           />
         </div>
-        <div className="flex justify-between gap-6 items-center">
+        <div className="flex flex-wrap items-center gap-3 justify-end">
+          {/* View Mode */}
           <ViewModeToggle viewMode={viewMode} setViewMode={setViewMode} />
+          {/* Filters */}
           <SelectDropdown
             options={statusFilterOptions}
             value={statusFilter}
@@ -164,20 +175,30 @@ const MemberList = () => {
         </div>
       )}
 
-      {/* Data Table */}
+      {/* Data Table / Grid */}
       <div className="relative z-0">
-        <Container
-          variant="secondary"
-          className="w-full! max-w-full! mx-0! p-0! overflow-hidden rounded-2xl! flex-col shadow-xs"
-        >
-          <DataTable
+        {viewMode === "grid" ? (
+          <MemberGrid
             loading={isLoading}
             rows={filteredRows}
-            columns={columns}
-            getRowId={(row) => row.userId || row._id}
-            className="border-none! rounded-none! shadow-none! bg-transparent!"
+            onView={handleNavigateToView}
+            onEdit={handleNavigateToEdit}
+            onDelete={handleDeleteClick}
           />
-        </Container>
+        ) : (
+          <Container
+            variant="secondary"
+            className="w-full! max-w-full! mx-0! p-0! overflow-hidden rounded-2xl! flex-col shadow-xs"
+          >
+            <DataTable
+              loading={isLoading}
+              rows={filteredRows}
+              columns={columns}
+              getRowId={(row) => row.userId || row._id}
+              className="border-none! rounded-none! shadow-none! bg-transparent!"
+            />
+          </Container>
+        )}
       </div>
 
       {/* Member Deletion Confirmation Modal */}

@@ -13,6 +13,7 @@ import {
   LuExternalLink,
   LuCamera,
   LuLoader,
+  LuShieldAlert,
 } from "react-icons/lu";
 
 import Button from "@/shared/components/ui/buttons/Button";
@@ -225,7 +226,7 @@ const MemberDetails = () => {
                       fileInputRef.current?.click();
                     }
                   }}
-                  className="w-20 h-20 rounded-full border-4 border-white dark:border-slate-900 bg-linear-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-md overflow-hidden select-none shrink-0 z-10 cursor-pointer relative"
+                  className="w-20 h-20 rounded-full border-4 border-white dark:border-slate-900 ring-1 ring-indigo-400/35 bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-200 flex items-center justify-center shadow-md overflow-hidden select-none shrink-0 z-10 cursor-pointer relative"
                   title="Click to change photo"
                 >
                   {user?.profileImage ? (
@@ -235,21 +236,21 @@ const MemberDetails = () => {
                       alt={user?.fullName || "Member"}
                     />
                   ) : (
-                    <span className="text-white font-extrabold text-2xl tracking-wider">
+                    <span className="font-extrabold text-2xl tracking-wider">
                       {user?.fullName ? getInitials(user.fullName) : "M"}
                     </span>
                   )}
 
                   {/* Hover Camera Overlay */}
                   {!isUploadingPhoto && !isUpdatingMember && (
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/avatar:opacity-100 transition-opacity flex items-center justify-center text-white backdrop-blur-xs">
+                    <div className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover/avatar:opacity-100 transition-opacity flex items-center justify-center text-white backdrop-blur-xs">
                       <LuCamera size={20} className="drop-shadow-md" />
                     </div>
                   )}
 
                   {/* Loading Spinner Overlay */}
                   {(isUploadingPhoto || isUpdatingMember) && (
-                    <div className="absolute inset-0 bg-slate-950/70 flex items-center justify-center z-20">
+                    <div className="absolute inset-0 rounded-full bg-slate-950/70 flex items-center justify-center z-20">
                       <LuLoader size={22} className="animate-spin text-white" />
                     </div>
                   )}
@@ -288,7 +289,7 @@ const MemberDetails = () => {
                 <h3 className="font-bold text-lg text-slate-900 dark:text-slate-100 leading-tight">
                   {user?.fullName || "---"}
                 </h3>
-                <span className="inline-block uppercase text-indigo-600 dark:text-indigo-400 text-xs font-bold tracking-wider mt-1">
+                <span className="inline-block uppercase text-indigo-700 dark:text-indigo-200 text-xs font-bold tracking-wider font-mono mt-1">
                   ID: {user?.userId || "---"}
                 </span>
               </div>
@@ -296,19 +297,19 @@ const MemberDetails = () => {
               {/* Contact Information */}
               <div className="flex flex-col gap-2.5 text-xs text-slate-600 dark:text-slate-300">
                 <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-indigo-500/20 dark:bg-indigo-500/25 border border-indigo-400/35 text-indigo-700 dark:text-indigo-200 flex items-center justify-center shrink-0">
                     <LuMail className="w-3.5 h-3.5" />
                   </div>
                   <span className="truncate">{user?.email || "---"}</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-indigo-500/20 dark:bg-indigo-500/25 border border-indigo-400/35 text-indigo-700 dark:text-indigo-200 flex items-center justify-center shrink-0">
                     <LuPhone className="w-3.5 h-3.5" />
                   </div>
-                  <span>{user?.phone || "---"}</span>
+                  <span className="font-mono">{user?.phone || "---"}</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-indigo-500/20 dark:bg-indigo-500/25 border border-indigo-400/35 text-indigo-700 dark:text-indigo-200 flex items-center justify-center shrink-0">
                     <IoLocationOutline className="w-4 h-4" />
                   </div>
                   <span>{user?.address || "---"}</span>
@@ -352,18 +353,11 @@ const MemberDetails = () => {
             variant="secondary"
             className="w-full lg:w-8/12! max-w-none! mx-0! flex flex-col gap-8 p-6! rounded-2xl! shadow-xs border border-slate-200/80 dark:border-white/10"
           >
-            <div className="flex justify-between ">
+            <div className="flex justify-between items-center">
               <div className="flex items-center gap-2.5 font-semibold text-slate-900 dark:text-slate-100">
                 <span className="w-1 h-4.5 rounded-full bg-primary shadow-xs shadow-indigo-500/30 shrink-0" />
                 <span>Assigned Plans & Trainer</span>
               </div>
-              <Button
-                type="button"
-                variant="primary"
-                className="py-2! px-4! text-xs font-semibold"
-              >
-                Manage Assignment
-              </Button>
             </div>
             {/* Assignment Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
@@ -559,6 +553,27 @@ const MemberDetails = () => {
                 )}
               </div>
             </div>
+
+            {/* Emergency Contact */}
+            {user?.emergencyContact && (
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800 flex items-start gap-3">
+                <div className="p-2 rounded-xl bg-rose-500/10 text-rose-500 shrink-0">
+                  <LuShieldAlert className="w-4 h-4" />
+                </div>
+                <div>
+                  <h5 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                    Emergency Contact
+                  </h5>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                    <strong className="text-slate-800 dark:text-slate-200">
+                      {user.emergencyContact.fullName}
+                    </strong>{" "}
+                    ({user.emergencyContact.relation || "Contact"}) •{" "}
+                    <span className="font-mono">{user.emergencyContact.phone}</span>
+                  </p>
+                </div>
+              </div>
+            )}
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 mt-auto pt-4 border-t border-slate-200/80 dark:border-white/10">
               <div className="flex items-center gap-2">

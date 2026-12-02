@@ -135,12 +135,6 @@ export const useTrainerKPI = (options: UseTrainerKPIOptions = {}) => {
         id: "total-trainers",
         title: "Total Trainers",
         value: isLoading ? "..." : String(stats.totalTrainers),
-        subtitle: "Across all specialties",
-        change:
-          stats.thisMonthTrainers > 0
-            ? `+${stats.thisMonthTrainers} this month`
-            : `${stats.totalTrainers} ${stats.totalTrainers === 1 ? "trainer" : "trainers"} total`,
-        trend: stats.thisMonthTrainers > 0 ? "up" : "neutral",
         icon: LuUsers,
         color: "blue",
       },
@@ -148,14 +142,6 @@ export const useTrainerKPI = (options: UseTrainerKPIOptions = {}) => {
         id: "active-trainers",
         title: "Active Trainers",
         value: isLoading ? "..." : String(stats.activeTrainers),
-        subtitle: "Currently on staff",
-        change: `${stats.activeRate}% active rate`,
-        trend:
-          stats.activeRate >= 70
-            ? "up"
-            : stats.activeRate > 0
-              ? "neutral"
-              : "down",
         icon: LuUserCheck,
         color: "emerald",
       },
@@ -165,12 +151,6 @@ export const useTrainerKPI = (options: UseTrainerKPIOptions = {}) => {
         value: isLoading
           ? "..."
           : `${stats.avgExperience} ${stats.avgExperience === 1 ? "yr" : "yrs"}`,
-        subtitle: "Years of experience",
-        change:
-          stats.totalTrainers > 0
-            ? `${stats.minExperience} - ${stats.maxExperience} yrs range`
-            : "No trainers",
-        trend: "neutral",
         icon: LuAward,
         color: "indigo",
       },
@@ -180,12 +160,6 @@ export const useTrainerKPI = (options: UseTrainerKPIOptions = {}) => {
         value: isLoading
           ? "..."
           : `₹${stats.avgSalary.toLocaleString("en-IN")}`,
-        subtitle: "Per trainer monthly",
-        change:
-          stats.totalTrainers > 0
-            ? `₹${stats.minSalary.toLocaleString("en-IN")} - ₹${stats.maxSalary.toLocaleString("en-IN")} range`
-            : "No trainers",
-        trend: "neutral",
         icon: LuIndianRupee,
         color: "amber",
       },
