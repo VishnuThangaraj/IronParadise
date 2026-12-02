@@ -1,14 +1,21 @@
-import { KPIGrid } from "@/shared/components/ui/kpi";
+import { KPIGrid, type KPIGridProps } from "@/shared/components/ui/kpi";
 import useDietPlanKPI, {
   type UseDietPlanKPIOptions,
 } from "../hooks/use-diet-plan.kpi";
 
-export type DietPlanKPIProps = UseDietPlanKPIOptions;
+export interface DietPlanKPIProps extends UseDietPlanKPIOptions {
+  columns?: KPIGridProps["columns"];
+  className?: string;
+}
 
-const DietPlanKPI = (props: DietPlanKPIProps = {}) => {
-  const { kpiData } = useDietPlanKPI(props);
+const DietPlanKPI = ({
+  columns = 4,
+  className = "",
+  ...options
+}: DietPlanKPIProps = {}) => {
+  const { kpiData } = useDietPlanKPI(options);
 
-  return <KPIGrid items={kpiData} columns={4} />;
+  return <KPIGrid items={kpiData} columns={columns} className={className} />;
 };
 
 export default DietPlanKPI;

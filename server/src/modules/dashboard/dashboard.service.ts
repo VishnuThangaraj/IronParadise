@@ -682,14 +682,14 @@ class DashboardService {
         phone: u?.phone || "",
         gender: u?.gender || "other",
         profileImage: u?.profileImage || "",
-        assignmentId: asgn?.assignmentId,
+        ...(asgn?.assignmentId ? { assignmentId: asgn.assignmentId } : {}),
         status: asgn?.status || "INACTIVE",
-        startDate: asgn?.startDate
-          ? new Date(asgn.startDate).toISOString()
-          : undefined,
-        endDate: asgn?.endDate
-          ? new Date(asgn.endDate).toISOString()
-          : undefined,
+        ...(asgn?.startDate
+          ? { startDate: new Date(asgn.startDate).toISOString() }
+          : {}),
+        ...(asgn?.endDate
+          ? { endDate: new Date(asgn.endDate).toISOString() }
+          : {}),
         membershipPlan: mPlan
           ? {
               planId: mPlan.membershipPlanId,
@@ -747,9 +747,9 @@ class DashboardService {
 
     const upcomingEvents = upcomingEventsDocs.map((evt) => ({
       eventId: evt.eventId,
-      title: evt.name,
-      description: evt.description,
-      date: new Date(evt.date).toISOString().split("T")[0],
+      title: evt.title,
+      description: evt.description || "",
+      date: new Date(evt.date).toISOString().split("T")[0] || "",
       time: evt.time,
       visibility: evt.visibility,
     }));
@@ -968,17 +968,17 @@ class DashboardService {
     // Attendance Streak Calculation
     const uniqueDates = Array.from(
       new Set(
-        allRecentAttendances.map(
-          (a) => new Date(a.date).toISOString().split("T")[0],
-        ),
+        allRecentAttendances
+          .map((a) => new Date(a.date).toISOString().split("T")[0] || "")
+          .filter(Boolean),
       ),
     ).sort((a, b) => (a < b ? 1 : -1));
 
     let attendanceStreak = 0;
-    const todayStr = now.toISOString().split("T")[0];
+    const todayStr = now.toISOString().split("T")[0] || "";
     const yesterday = new Date(now);
     yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = yesterday.toISOString().split("T")[0];
+    const yesterdayStr = yesterday.toISOString().split("T")[0] || "";
 
     let checkDate = uniqueDates.includes(todayStr)
       ? todayStr
@@ -989,8 +989,8 @@ class DashboardService {
     if (checkDate) {
       let cur = new Date(checkDate);
       while (true) {
-        const curStr = cur.toISOString().split("T")[0];
-        if (uniqueDates.includes(curStr)) {
+        const curStr = cur.toISOString().split("T")[0] || "";
+        if (curStr && uniqueDates.includes(curStr)) {
           attendanceStreak++;
           cur.setDate(cur.getDate() - 1);
         } else {
@@ -1001,7 +1001,7 @@ class DashboardService {
 
     const recentAttendance = allRecentAttendances.map((rec) => ({
       attendanceId: rec.attendanceId,
-      date: new Date(rec.date).toISOString().split("T")[0],
+      date: new Date(rec.date).toISOString().split("T")[0] || "",
       checkIn: new Date(rec.checkIn).toISOString(),
       checkOut: rec.checkOut ? new Date(rec.checkOut).toISOString() : null,
       durationMinutes: rec.durationMinutes || 0,
@@ -1036,9 +1036,9 @@ class DashboardService {
 
     const upcomingEvents = upcomingEventsDocs.map((evt) => ({
       eventId: evt.eventId,
-      title: evt.name,
-      description: evt.description,
-      date: new Date(evt.date).toISOString().split("T")[0],
+      title: evt.title,
+      description: evt.description || "",
+      date: new Date(evt.date).toISOString().split("T")[0] || "",
       time: evt.time,
       visibility: evt.visibility,
     }));

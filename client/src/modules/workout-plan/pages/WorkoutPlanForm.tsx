@@ -14,7 +14,6 @@ import PageHeader from "@/shared/components/ui/page/PageHeader";
 import DaySelector from "@/shared/components/ui/date/DaySelector";
 import Container from "@/shared/components/ui/containers/Container";
 import { WeekDay } from "@/shared/components/ui/date/constants/week-days";
-import { getDeterministicGradient } from "@/shared/utils/gradient-colors";
 
 import {
   initialWorkoutPlanState,
@@ -63,13 +62,9 @@ const WorkoutPlanInner = ({
     >
       <div className="flex justify-between gap-6 w-full">
         <div className="flex flex-col w-4/12 gap-6">
-          <Container variant="secondary" className="flex flex-col p-6!">
+          <Container variant="secondary" className="flex flex-col p-6! rounded-2xl!">
             <div className="flex items-center gap-2 pb-2 border-b border-slate-200/80 dark:border-white/10">
-              <div
-                className={`w-8 h-8 rounded-xl ${getDeterministicGradient(
-                  planId || "1",
-                )} flex items-center justify-center text-white shadow-xs shrink-0`}
-              >
+              <div className="w-8 h-8 rounded-lg bg-indigo-50/90 dark:bg-indigo-500/25 border border-indigo-200/80 dark:border-indigo-400/35 text-indigo-600 dark:text-indigo-200 flex items-center justify-center shrink-0">
                 <LuDumbbell className="w-4 h-4" />
               </div>
               <h2 className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
@@ -123,7 +118,7 @@ const WorkoutPlanInner = ({
               </div>
 
               {/* Status Switch / Checkbox */}
-              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 select-none">
+              <div className="flex items-center justify-between p-3.5 rounded-xl bg-white/40 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 select-none">
                 <div className="flex flex-col">
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
                     Plan Active Status
@@ -178,7 +173,9 @@ const WorkoutPlanInner = ({
           <div className="flex flex-col gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
               <div className="flex gap-2.5 items-center">
-                <LuCalendar className="w-4 h-4 text-primary" />
+                <div className="w-7 h-7 rounded-lg bg-indigo-50/90 dark:bg-indigo-500/25 border border-indigo-200/80 dark:border-indigo-400/35 text-indigo-600 dark:text-indigo-200 flex items-center justify-center shrink-0">
+                  <LuCalendar className="w-3.5 h-3.5" />
+                </div>
                 <div className="uppercase text-sm font-semibold tracking-wider text-slate-800 dark:text-slate-100">
                   Scheduled Exercises {`(${activeDay})`}
                 </div>
@@ -225,7 +222,7 @@ const WorkoutPlanInner = ({
         </Button>
         <Button
           type="submit"
-          variant="primary"
+          variant="black"
           size="md"
           disabled={isSubmitting}
           className="flex items-center gap-2"
@@ -307,7 +304,7 @@ const WorkoutPlanForm = () => {
           }
         />
         <Button
-          variant="primary"
+          variant="black"
           size="sm"
           onClick={() => {
             if (isEditMode) navigate(-1);

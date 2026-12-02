@@ -131,10 +131,12 @@ class AttendanceController {
         }
       } else if (currentRole === "trainer") {
         if (currentUserId !== targetUserId) {
-          const isAssigned = await MemberAssignmentModel.exists({
-            trainerId: currentUserId,
-            userId: targetUserId,
-          });
+          const isAssigned = currentUserId
+            ? await MemberAssignmentModel.exists({
+                trainerId: currentUserId,
+                userId: targetUserId,
+              })
+            : null;
           if (!isAssigned) {
             throw new AppError(
               "Access denied: You can only view attendance for members assigned to you",

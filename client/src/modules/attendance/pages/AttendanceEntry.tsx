@@ -50,7 +50,6 @@ const AttendanceEntry = () => {
   const [selectedUser, setSelectedUser] = useState<KioskUser | null>(null);
   const [checkoutSummary, setCheckoutSummary] =
     useState<CheckoutSummary | null>(null);
-  const [checkinMessage, setCheckinMessage] = useState<string | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -98,7 +97,6 @@ const AttendanceEntry = () => {
       );
       setCheckoutSummary(null);
       const timeStr = formatTime(data.checkIn);
-      setCheckinMessage(`Checked in at ${timeStr}`);
       addToast({
         type: "success",
         message: `Welcome, ${selectedUser?.fullName || "User"}! Check-in recorded at ${timeStr}.`,
@@ -140,7 +138,6 @@ const AttendanceEntry = () => {
             }
           : null,
       );
-      setCheckinMessage(null);
       setCheckoutSummary({
         checkInTime: data.checkIn,
         checkOutTime: data.checkOut || new Date().toISOString(),
@@ -169,14 +166,12 @@ const AttendanceEntry = () => {
     setSelectedUser(user);
     setSearchTerm(user.fullName);
     setCheckoutSummary(null);
-    setCheckinMessage(null);
   };
 
   const handleClear = () => {
     setSearchTerm("");
     setSelectedUser(null);
     setCheckoutSummary(null);
-    setCheckinMessage(null);
     inputRef.current?.focus();
   };
 
@@ -186,7 +181,6 @@ const AttendanceEntry = () => {
     if (selectedUser) {
       setSelectedUser(null);
       setCheckoutSummary(null);
-      setCheckinMessage(null);
     }
   };
 

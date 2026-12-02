@@ -1,12 +1,10 @@
 import { Modal } from "@mui/material";
 import {
   LuPrinter,
-  LuX,
   LuReceipt,
   LuCreditCard,
   LuUser,
   LuBadgeCheck,
-  LuCheck,
 } from "react-icons/lu";
 
 import Button from "@/shared/components/ui/buttons/Button";

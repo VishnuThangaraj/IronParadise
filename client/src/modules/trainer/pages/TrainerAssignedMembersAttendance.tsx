@@ -7,7 +7,6 @@ import {
   LuArrowLeft,
   LuCalendar,
   LuActivity,
-  LuRefreshCw,
   LuUser,
   LuFilter,
 } from "react-icons/lu";
@@ -36,7 +35,7 @@ const statusFilterOptions = [
 ];
 
 export const TrainerAssignedMembersAttendance = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const trainerId = searchParams.get("trainerId") || undefined;
@@ -89,7 +88,6 @@ export const TrainerAssignedMembersAttendance = () => {
     isError,
     error,
     refetch,
-    isFetching,
   } = useAssignedMembersAttendance(queryParams);
 
   const records = useMemo(

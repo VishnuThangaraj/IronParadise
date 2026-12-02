@@ -41,7 +41,7 @@ async function runTestSuite() {
 
     assert(Array.isArray(trainerOverview.assignedMembers), "assignedMembers is an array");
     assert(trainerOverview.assignedMembers.length > 0, "assignedMembers contains items");
-    const sampleMember = trainerOverview.assignedMembers[0];
+    const sampleMember = trainerOverview.assignedMembers[0]!;
     assert(typeof sampleMember.userId === "string", "Assigned member has userId");
     assert(typeof sampleMember.fullName === "string", "Assigned member has fullName");
     assert(sampleMember.membershipPlan !== undefined, "Assigned member has membershipPlan property");

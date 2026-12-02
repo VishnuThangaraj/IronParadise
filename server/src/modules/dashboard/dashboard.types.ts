@@ -167,14 +167,17 @@ export interface TrainerAssignedMemberItem {
   membershipPlan?: {
     planId: string;
     name: string;
+    planName?: string;
   } | null;
   workoutPlan?: {
     planId: string;
     name: string;
+    planName?: string;
   } | null;
   dietPlan?: {
     planId: string;
     name: string;
+    planName?: string;
   } | null;
   todayAttendance?: {
     status: string;
@@ -223,6 +226,7 @@ export interface MemberTrainerDetails {
 export interface MemberActivePlan {
   planId: string;
   name: string;
+  planName?: string;
   price: number;
   durationMonths: number;
   startDate: string;
@@ -246,6 +250,7 @@ export interface MemberDashboardResponse {
   assignedWorkoutPlan: {
     planId: string;
     name: string;
+    planName?: string;
     fitnessGoal: string;
     difficulty: string;
     durationWeeks: number;
@@ -253,6 +258,7 @@ export interface MemberDashboardResponse {
   assignedDietPlan: {
     planId: string;
     name: string;
+    planName?: string;
     goal: string;
     caloriesPerDay: number;
   } | null;

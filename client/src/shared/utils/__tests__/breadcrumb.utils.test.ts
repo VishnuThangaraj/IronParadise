@@ -1,4 +1,4 @@
-import { generateBreadcrumbs, getPortalTitle } from "../breadcrumb.utils";
+import { generateBreadcrumbs, getPortalTitle } from "../breadcrumb.utils.ts";
 
 const assert = (condition: boolean, message: string) => {
   if (!condition) {
@@ -64,11 +64,47 @@ assert(workoutEditCrumbs.length === 3, "Workout edit count");
 assert(workoutEditCrumbs[2].label === "Edit Workout Plan (PLN-009)", "Workout edit leaf");
 console.log("✔ Fitness plan nested routes passed");
 
-// 6. Fallback route parsing
+// 6. Membership plans routes
+const membershipListCrumbs = generateBreadcrumbs("/membership/list");
+assert(membershipListCrumbs.length === 2, "Membership list count");
+assert(
+  membershipListCrumbs[0].label === "Membership Plans" &&
+    membershipListCrumbs[0].path === "/membership/list",
+  "Membership list parent",
+);
+assert(
+  membershipListCrumbs[1].label === "Plans List" &&
+    membershipListCrumbs[1].isCurrent === true,
+  "Membership list leaf",
+);
+
+const membershipRootCrumbs = generateBreadcrumbs("/membership");
+assert(
+  membershipRootCrumbs.length === 2 &&
+    membershipRootCrumbs[1].label === "Plans List",
+  "Membership root fallback",
+);
+
+const membershipEditCrumbs = generateBreadcrumbs("/membership/edit/mpl-001");
+assert(
+  membershipEditCrumbs.length === 2 &&
+    membershipEditCrumbs[1].label === "Edit Plan (MPL-001)",
+  "Membership edit leaf",
+);
+
+const membershipDetailCrumbs = generateBreadcrumbs("/membership/mpl-001");
+assert(
+  membershipDetailCrumbs.length === 2 &&
+    membershipDetailCrumbs[1].label === "Plan Details (MPL-001)",
+  "Membership details leaf",
+);
+console.log("✔ Membership plan routes passed");
+
+// 7. Fallback route parsing
 const unknownCrumbs = generateBreadcrumbs("/custom-section/sub-feature");
 assert(unknownCrumbs.length === 2, "Unknown route count");
 assert(unknownCrumbs[0].label === "Custom Section" && unknownCrumbs[0].path === "/custom-section", "Unknown parent");
 assert(unknownCrumbs[1].label === "Sub Feature" && unknownCrumbs[1].isCurrent === true, "Unknown leaf");
 console.log("✔ Fallback route parser passed");
 
-console.log("\nALL 6 BREADCRUMB TEST SUITES PASSED SUCCESSFULLY!");
+console.log("\nALL 7 BREADCRUMB TEST SUITES PASSED SUCCESSFULLY!");

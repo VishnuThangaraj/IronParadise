@@ -1,10 +1,11 @@
-import type { ReactNode, MouseEventHandler } from "react";
+import type { ReactNode, MouseEventHandler, AriaRole } from "react";
 
 interface ContainerProps {
   children?: ReactNode;
   variant?: "primary" | "secondary" | "none";
   className?: string;
   onClick?: MouseEventHandler<HTMLDivElement>;
+  role?: AriaRole;
 }
 
 const primaryStyles =
@@ -18,6 +19,7 @@ const Container = ({
   variant = "primary",
   className = "",
   onClick,
+  role,
 }: ContainerProps) => {
   const variantStyles =
     variant === "primary"
@@ -28,6 +30,7 @@ const Container = ({
 
   return (
     <div
+      role={role}
       onClick={onClick}
       className={`w-[calc(100%-2rem)] sm:w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 rounded-3xl flex relative hover:z-10 ${variantStyles} ${className}`}
     >

@@ -3,15 +3,12 @@ import { Modal } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import {
   LuReceipt,
-  LuX,
   LuClock,
-  LuCreditCard,
   LuLoader,
   LuCalendar,
   LuPrinter,
 } from "react-icons/lu";
 
-import Button from "@/shared/components/ui/buttons/Button";
 import Chip from "@/shared/components/ui/chip/Chip";
 import Tooltip from "@/shared/components/ui/tooltip/Tooltip";
 import { formatDate } from "@/shared/utils/formatDate";
@@ -33,7 +30,6 @@ const TrainerPaymentReceiptsModal = ({
   open,
   trainer,
   onClose,
-  onPayAgain,
 }: TrainerPaymentReceiptsModalProps) => {
   const userId = trainer?.userId;
   const [selectedReceiptForInvoice, setSelectedReceiptForInvoice] =

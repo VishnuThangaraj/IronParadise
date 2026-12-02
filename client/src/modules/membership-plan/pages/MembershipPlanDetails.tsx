@@ -123,7 +123,7 @@ const MembershipPlanDetails = () => {
       {loading && !currentMembershipPlan ? (
         <Container
           variant="secondary"
-          className="w-full! max-w-full! mx-0! rounded-3xl! p-12 flex flex-col items-center justify-center gap-4 min-h-90"
+          className="w-full! max-w-full! mx-0! rounded-2xl! p-12 flex flex-col items-center justify-center gap-4 min-h-90"
         >
           <div className="w-10 h-10 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin" />
           <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
@@ -133,7 +133,7 @@ const MembershipPlanDetails = () => {
       ) : !currentMembershipPlan ? (
         <Container
           variant="secondary"
-          className="w-full! max-w-full! mx-0! rounded-3xl! p-12 flex flex-col items-center justify-center text-center gap-4 min-h-90"
+          className="w-full! max-w-full! mx-0! rounded-2xl! p-12 flex flex-col items-center justify-center text-center gap-4 min-h-90"
         >
           <div className="w-16 h-16 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
             <LuTag size={32} />
@@ -150,7 +150,7 @@ const MembershipPlanDetails = () => {
           <Button
             variant="primary-light"
             size="sm"
-            onClick={() => navigate("/membership")}
+            onClick={() => navigate("/membership/list")}
           >
             <LuArrowLeft size={16} />
             <span>Return to Membership Plans</span>
@@ -159,13 +159,13 @@ const MembershipPlanDetails = () => {
       ) : (
         <Container
           variant="secondary"
-          className="w-full! max-w-full! mx-0! rounded-3xl! flex flex-col gap-8 p-6 sm:p-8 md:p-10 shadow-xl"
+          className="w-full! max-w-full! mx-0! rounded-2xl! flex flex-col gap-8 p-6 sm:p-8 md:p-10 shadow-xl"
         >
           {/* Hero Section */}
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-6 border-b border-slate-200/80 dark:border-white/10">
             <div className="flex items-center gap-4 sm:gap-5">
               <div
-                className={`w-13 h-13 sm:w-17 sm:h-17  rounded-3xl ${getDeterministicGradient(
+                className={`w-13 h-13 sm:w-17 sm:h-17 rounded-2xl ${getDeterministicGradient(
                   currentMembershipPlan._id ||
                     currentMembershipPlan.membershipPlanId,
                 )} flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 shrink-0`}
@@ -214,7 +214,7 @@ const MembershipPlanDetails = () => {
           {/* Key Metrics Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {/* Duration Card */}
-            <div className="flex items-center gap-4 p-5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shadow-xs backdrop-blur-sm">
+            <div className="flex items-center gap-4 p-5 rounded-xl bg-white/40 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shadow-xs backdrop-blur-sm">
               <div className="w-12 h-12 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                 <LuClock size={24} />
               </div>
@@ -235,7 +235,7 @@ const MembershipPlanDetails = () => {
             </div>
 
             {/* Effective Rate Card */}
-            <div className="flex items-center gap-4 p-5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shadow-xs backdrop-blur-sm">
+            <div className="flex items-center gap-4 p-5 rounded-xl bg-white/40 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shadow-xs backdrop-blur-sm">
               <div className="w-12 h-12 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                 <LuIndianRupee size={24} />
               </div>
@@ -261,7 +261,7 @@ const MembershipPlanDetails = () => {
             </div>
 
             {/* Status Card */}
-            <div className="flex items-center gap-4 p-5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shadow-xs backdrop-blur-sm">
+            <div className="flex items-center gap-4 p-5 rounded-xl bg-white/40 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shadow-xs backdrop-blur-sm">
               <div
                 className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
                   currentMembershipPlan.isActive

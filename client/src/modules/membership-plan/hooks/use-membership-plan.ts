@@ -238,7 +238,7 @@ const useMembershipPlan = (
           type: "success",
           message: "Membership plan created successfully!",
         });
-        navigate("/membership");
+        navigate("/membership/list");
       }
     } catch (err: unknown) {
       const errorMessage =

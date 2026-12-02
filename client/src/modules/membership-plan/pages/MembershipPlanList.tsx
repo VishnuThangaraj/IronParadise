@@ -64,7 +64,7 @@ const MembershipPlanList = () => {
       >
         <div className="justify-center align-center">
           <Button
-            variant="primary"
+            variant="black"
             className="font-semibold text-sm px-4!"
             onClick={handleNavigateToAdd}
             aria-label="Add Membership Plan"
@@ -79,17 +79,18 @@ const MembershipPlanList = () => {
       <MembershipPlanKPI />
       <Container
         variant="secondary"
-        className="w-full! max-w-full! mx-0! flex justify-between items-center p-3.5! sm:p-3! rounded-2xl! shadow-xs relative! z-30! overflow-visible!"
+        className="w-full! max-w-full! mx-0! flex flex-col md:flex-row justify-between items-stretch md:items-center p-3.5! sm:p-3! gap-3.5 rounded-2xl! shadow-xs relative! z-30! overflow-visible!"
       >
-        <div>
+        <div className="flex-1 min-w-0">
           <SearchBar
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onClear={() => setSearchQuery("")}
             placeholder="Search plans by name or duration..."
+            containerClassName="w-full! md:w-[368px]!"
           />
         </div>
-        <div className="flex justify-between gap-6 items-center">
+        <div className="flex flex-wrap items-center gap-3 justify-end">
           {/* View Mode */}
           <ViewModeToggle viewMode={viewMode} setViewMode={setViewMode} />
           {/* Filters */}
@@ -105,19 +106,17 @@ const MembershipPlanList = () => {
       {/* Data Table */}
       <div className="relative z-0">
         {viewMode === "grid" ? (
-          <div>
-            <MembershipPlanGrid
-              loading={loading}
-              rows={filteredRows}
-              deletePlan={handleDeletePlanClick}
-              editPlan={handleNavigateToEdit}
-              viewPlan={handleNavigateToView}
-            />
-          </div>
+          <MembershipPlanGrid
+            loading={loading}
+            rows={filteredRows}
+            deletePlan={handleDeletePlanClick}
+            editPlan={handleNavigateToEdit}
+            viewPlan={handleNavigateToView}
+          />
         ) : (
           <Container
             variant="secondary"
-            className="w-full! max-w-full! p-0! overflow-hidden rounded-2xl! flex-col shadow-xs"
+            className="w-full! max-w-full! mx-0! p-0! overflow-hidden rounded-2xl! flex-col shadow-xs"
           >
             <DataTable
               loading={loading}

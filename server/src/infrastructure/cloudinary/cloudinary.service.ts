@@ -84,7 +84,7 @@ export const deleteFromCloudinary = async (
     const result = await cloudinary.uploader.destroy(publicId, {
       resource_type: resourceType,
       agent: cloudinaryAgent,
-    });
+    } as UploadApiOptions);
     return result?.result === "ok" || result?.result === "not found";
   } catch {
     return false;

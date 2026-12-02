@@ -15,8 +15,8 @@ export const useMemberCreate = (
   return useMutation({
     ...options,
     mutationFn: (data: MemberFormData) => createMember(data),
-    onSuccess: (...args) => {
-      queryClient.invalidateQueries({ queryKey: memberKeys.lists() });
+    onSuccess: async (...args) => {
+      await queryClient.invalidateQueries({ queryKey: memberKeys.lists() });
       options?.onSuccess?.(...args);
     },
   });

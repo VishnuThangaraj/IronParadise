@@ -89,12 +89,6 @@ const useMembershipPlanKPI = (options: UseMembershipPlanKPIOptions = {}) => {
         id: "total-plans",
         title: "Total Plans",
         value: isLoading ? "..." : String(totalPlans),
-        subtitle: "Across all tiers",
-        change:
-          thisMonthPlansCount > 0
-            ? `+${thisMonthPlansCount} this month`
-            : `${totalPlans} total ${totalPlans === 1 ? "tier" : "tiers"}`,
-        trend: thisMonthPlansCount > 0 ? "up" : "neutral",
         icon: LuCrown,
         color: "blue",
       },
@@ -102,55 +96,25 @@ const useMembershipPlanKPI = (options: UseMembershipPlanKPIOptions = {}) => {
         id: "active-plans",
         title: "Active Plans",
         value: isLoading ? "..." : String(activePlansCount),
-        subtitle: "Currently offered",
-        change: `${activeRate}% active rate`,
-        trend: activeRate >= 50 ? "up" : activeRate > 0 ? "neutral" : "down",
         icon: LuCircleCheck,
-        color: "green",
+        color: "emerald",
       },
       {
         id: "avg-price",
         title: "Avg. Monthly Cost",
         value: isLoading ? "..." : `₹${avgMonthlyCost.toLocaleString("en-IN")}`,
-        subtitle: "Per month across plans",
-        change:
-          (activePlansCount > 0 ? activePlans : plans).length > 0
-            ? `₹${minMonthly.toLocaleString("en-IN")} - ₹${maxMonthly.toLocaleString("en-IN")} range`
-            : "No plans",
-        trend: "neutral",
         icon: LuIndianRupee,
-        color: "orange",
+        color: "indigo",
       },
       {
         id: "popular-tier",
         title: "Most Popular",
         value: isLoading ? "..." : (popularPlan?.planName ?? "None"),
-        subtitle: popularPlan
-          ? `${popularPlan.durationMonths} ${
-              popularPlan.durationMonths === 1 ? "Month" : "Months"
-            } duration`
-          : "No active plans",
-        change: popularPlan
-          ? `₹${Number(popularPlan.price).toLocaleString("en-IN")} • Top choice`
-          : "No data",
-        trend: "neutral",
         icon: LuSparkles,
-        color: "red",
+        color: "amber",
       },
     ];
-  }, [
-    loading,
-    totalPlans,
-    thisMonthPlansCount,
-    activePlansCount,
-    activeRate,
-    avgMonthlyCost,
-    activePlans,
-    plans,
-    minMonthly,
-    maxMonthly,
-    popularPlan,
-  ]);
+  }, [loading, totalPlans, activePlansCount, avgMonthlyCost, popularPlan]);
 
   return {
     plans,

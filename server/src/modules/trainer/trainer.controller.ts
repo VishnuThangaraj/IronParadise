@@ -226,8 +226,8 @@ class TrainerController {
       const status = req.query.status as string | undefined;
 
       const result = await TrainerService.getAssignedMembers(trainerId, {
-        search,
-        status,
+        ...(search !== undefined ? { search } : {}),
+        ...(status !== undefined ? { status } : {}),
       });
 
       sendResponse(
@@ -259,12 +259,12 @@ class TrainerController {
       const result = await TrainerService.getAssignedMembersAttendance(
         trainerId,
         {
-          memberId,
-          startDate,
-          endDate,
-          status,
-          page,
-          limit,
+          ...(memberId !== undefined ? { memberId } : {}),
+          ...(startDate !== undefined ? { startDate } : {}),
+          ...(endDate !== undefined ? { endDate } : {}),
+          ...(status !== undefined ? { status } : {}),
+          ...(page !== undefined ? { page } : {}),
+          ...(limit !== undefined ? { limit } : {}),
         },
       );
 

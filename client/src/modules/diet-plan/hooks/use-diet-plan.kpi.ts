@@ -145,12 +145,6 @@ const useDietPlanKPI = (options: UseDietPlanKPIOptions = {}) => {
         id: "total-diet-plans",
         title: "Total Diet Plans",
         value: isLoading ? "..." : String(totalPlans),
-        subtitle: "Nutritional programs",
-        change:
-          thisMonthPlansCount > 0
-            ? `+${thisMonthPlansCount} this month`
-            : `${totalPlans} total ${totalPlans === 1 ? "plan" : "plans"}`,
-        trend: thisMonthPlansCount > 0 ? "up" : "neutral",
         icon: LuUtensils,
         color: "blue",
       },
@@ -158,56 +152,29 @@ const useDietPlanKPI = (options: UseDietPlanKPIOptions = {}) => {
         id: "active-diet-plans",
         title: "Active Plans",
         value: isLoading ? "..." : String(activePlansCount),
-        subtitle: "Currently offered",
-        change: `${activeRate}% active rate`,
-        trend: activeRate >= 50 ? "up" : activeRate > 0 ? "neutral" : "down",
         icon: LuCircleCheck,
-        color: "green",
+        color: "emerald",
       },
       {
         id: "avg-daily-calories",
         title: "Avg. Daily Calories",
-        value:
-          isLoading
-            ? "..."
-            : avgCalories > 0
-              ? `${avgCalories.toLocaleString("en-IN")} kcal`
-              : "N/A",
-        subtitle: "Target daily intake",
-        change:
-          (activePlansCount > 0 ? activePlans : plans).length > 0 && maxCalories > 0
-            ? `${minCalories.toLocaleString("en-IN")} - ${maxCalories.toLocaleString("en-IN")} kcal range`
-            : "No nutrition data",
-        trend: "neutral",
+        value: isLoading
+          ? "..."
+          : avgCalories > 0
+            ? `${avgCalories.toLocaleString("en-IN")} kcal`
+            : "N/A",
         icon: LuFlame,
-        color: "orange",
+        color: "indigo",
       },
       {
         id: "top-diet-goal",
         title: "Top Goal",
         value: isLoading ? "..." : (topGoal?.name ?? "None"),
-        subtitle: topGoal
-          ? `${topGoal.count} ${topGoal.count === 1 ? "plan" : "plans"}`
-          : "No active plans",
-        change: topGoal ? "Primary nutrition focus" : "No goal data",
-        trend: "neutral",
         icon: LuSparkles,
-        color: "purple",
+        color: "amber",
       },
     ];
-  }, [
-    loading,
-    totalPlans,
-    thisMonthPlansCount,
-    activePlansCount,
-    activeRate,
-    avgCalories,
-    minCalories,
-    maxCalories,
-    topGoal,
-    activePlans,
-    plans,
-  ]);
+  }, [loading, totalPlans, activePlansCount, avgCalories, topGoal]);
 
   return {
     plans,

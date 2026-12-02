@@ -130,7 +130,8 @@ export function createUploadMiddleware(
 /**
  * Profile image upload middleware (JPEG, PNG, WebP up to 5MB, single file under "image")
  */
-export const uploadProfileImageMiddleware = createUploadMiddleware({
+export const uploadProfileImageMiddleware: RequestHandler =
+  createUploadMiddleware({
   fieldName: "image",
   single: true,
   maxFileSize: 5 * 1024 * 1024,

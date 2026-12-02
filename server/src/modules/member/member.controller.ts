@@ -55,10 +55,12 @@ class MemberController {
       }
 
       if (currentRole === "trainer" && currentUserId !== targetUserId) {
-        const isAssigned = await MemberAssignmentModel.exists({
-          trainerId: currentUserId,
-          userId: targetUserId,
-        });
+        const isAssigned = currentUserId
+          ? await MemberAssignmentModel.exists({
+              trainerId: currentUserId,
+              userId: targetUserId,
+            })
+          : null;
         if (!isAssigned) {
           throw new AppError(
             "Access denied: Member is not assigned to you",
@@ -201,10 +203,12 @@ class MemberController {
       }
 
       if (currentRole === "trainer" && currentUserId !== targetUserId) {
-        const isAssigned = await MemberAssignmentModel.exists({
-          trainerId: currentUserId,
-          userId: targetUserId,
-        });
+        const isAssigned = currentUserId
+          ? await MemberAssignmentModel.exists({
+              trainerId: currentUserId,
+              userId: targetUserId,
+            })
+          : null;
         if (!isAssigned) {
           throw new AppError(
             "Access denied: Member is not assigned to you",
@@ -236,7 +240,8 @@ class MemberController {
     try {
       const memberId = req.user?.userId;
       if (!memberId) {
-        return sendResponse(res, 401, "Authentication required");
+        sendResponse(res, 401, "Authentication required");
+        return;
       }
       const result = await MemberService.getMyDetails(memberId);
       sendResponse(res, 200, "Member details fetched successfully", result);
@@ -254,16 +259,17 @@ class MemberController {
     try {
       const memberId = req.user?.userId;
       if (!memberId) {
-        return sendResponse(res, 401, "Authentication required");
+        sendResponse(res, 401, "Authentication required");
+        return;
       }
       const month = req.query.month !== undefined ? Number(req.query.month) : undefined;
       const year = req.query.year ? Number(req.query.year) : undefined;
       const limit = req.query.limit ? Number(req.query.limit) : undefined;
 
       const result = await MemberService.getMyAttendance(memberId, {
-        month,
-        year,
-        limit,
+        ...(month !== undefined ? { month } : {}),
+        ...(year !== undefined ? { year } : {}),
+        ...(limit !== undefined ? { limit } : {}),
       });
       sendResponse(res, 200, "Member attendance fetched successfully", result);
     } catch (error) {
@@ -280,7 +286,8 @@ class MemberController {
     try {
       const memberId = req.user?.userId;
       if (!memberId) {
-        return sendResponse(res, 401, "Authentication required");
+        sendResponse(res, 401, "Authentication required");
+        return;
       }
       const result = await MemberService.getMyTrainer(memberId);
       sendResponse(res, 200, "Assigned trainer details fetched successfully", result);
@@ -298,7 +305,8 @@ class MemberController {
     try {
       const memberId = req.user?.userId;
       if (!memberId) {
-        return sendResponse(res, 401, "Authentication required");
+        sendResponse(res, 401, "Authentication required");
+        return;
       }
       const result = await MemberService.getMyPlans(memberId);
       sendResponse(res, 200, "Fitness plans fetched successfully", result);
@@ -316,7 +324,8 @@ class MemberController {
     try {
       const memberId = req.user?.userId;
       if (!memberId) {
-        return sendResponse(res, 401, "Authentication required");
+        sendResponse(res, 401, "Authentication required");
+        return;
       }
       const result = await MemberService.getMyPayments(memberId);
       sendResponse(res, 200, "Member payment history fetched successfully", result);

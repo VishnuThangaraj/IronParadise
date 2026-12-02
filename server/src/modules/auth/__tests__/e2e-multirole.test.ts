@@ -22,7 +22,7 @@ async function runE2ETests() {
     }
   }
 
-  let server: http.Server;
+  let server: http.Server | undefined;
   let baseUrl: string;
 
   try {

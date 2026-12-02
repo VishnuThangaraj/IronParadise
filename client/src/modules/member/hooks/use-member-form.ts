@@ -355,7 +355,7 @@ export const useMemberForm = (initialData?: MemberFormState) => {
           message: "Member registered successfully!",
         });
       }
-      navigate("/member/list");
+      navigate("/member/list", { replace: true });
     } catch (err: unknown) {
       addToast({
         type: "error",

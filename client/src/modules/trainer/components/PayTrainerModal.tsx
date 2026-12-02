@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Modal } from "@mui/material";
 import {
   LuCreditCard,
-  LuX,
   LuIndianRupee,
   LuCalendar,
   LuFileText,

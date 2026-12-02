@@ -55,7 +55,8 @@ class DashboardController {
     try {
       const trainerId = req.user?.userId;
       if (!trainerId) {
-        return sendResponse(res, 401, "Authentication required");
+        sendResponse(res, 401, "Authentication required");
+        return;
       }
       const overview = await DashboardService.getTrainerOverview(trainerId);
       sendResponse(
@@ -77,7 +78,8 @@ class DashboardController {
     try {
       const memberId = req.user?.userId;
       if (!memberId) {
-        return sendResponse(res, 401, "Authentication required");
+        sendResponse(res, 401, "Authentication required");
+        return;
       }
       const overview = await DashboardService.getMemberOverview(memberId);
       sendResponse(

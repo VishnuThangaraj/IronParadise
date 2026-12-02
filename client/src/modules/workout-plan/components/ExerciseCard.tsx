@@ -93,14 +93,14 @@ const ExerciseCard = ({
     <Container
       variant="secondary"
       key={`wpl-exercise-${activeDay}`}
-      className="flex-col p-6! gap-5"
+      className="flex-col p-6! gap-5 rounded-2xl!"
     >
       {!readOnly && onAddItem && !isAdding && (
         <div className="flex justify-end w-full -mb-2">
           <button
             type="button"
             onClick={() => setIsAdding((prev) => !prev)}
-            className="flex items-center text-xs text-primary font-semibold cursor-pointer select-none"
+            className="flex items-center text-xs text-indigo-600 dark:text-indigo-200 hover:text-indigo-700 dark:hover:text-indigo-100 font-semibold cursor-pointer select-none transition-colors"
           >
             <LuPlus className="w-3.5 h-3.5" />
             <span className="ms-1">Add Exercise</span>
@@ -110,12 +110,12 @@ const ExerciseCard = ({
       {/* Exercises Content Area */}
       <div className="flex-1 space-y-3 min-h-24">
         {dayWorkout.exercises.length === 0 ? (
-          <div className="flex flex-col items-center justify-center p-8 rounded-2xl border border-dashed border-slate-200 dark:border-white/15 bg-slate-50/50 dark:bg-white/2 text-center my-2">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 dark:bg-indigo-500/20 border border-indigo-500/20 flex items-center justify-center mb-3">
+          <div className="flex flex-col items-center justify-center p-8 rounded-xl border border-dashed border-slate-200 dark:border-white/15 bg-slate-50/50 dark:bg-white/2 text-center my-2">
+            <div className="w-12 h-12 rounded-xl bg-indigo-500/20 dark:bg-indigo-500/25 border border-indigo-400/35 flex items-center justify-center mb-3">
               {isRestDay ? (
-                <LuMoon className="w-6 h-6 text-indigo-400 block" />
+                <LuMoon className="w-6 h-6 text-indigo-600 dark:text-indigo-200 block" />
               ) : (
-                <LuDumbbell className="w-6 h-6 text-slate-400 dark:text-slate-500 block" />
+                <LuDumbbell className="w-6 h-6 text-indigo-600 dark:text-indigo-200 block" />
               )}
             </div>
             <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">
@@ -134,12 +134,12 @@ const ExerciseCard = ({
             {dayWorkout.exercises.map((item, index) => (
               <div
                 key={`wpl-exercise-item-${index}`}
-                className="group relative flex flex-col gap-2.5 p-4 rounded-2xl bg-white/70 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 shadow-xs hover:shadow-md transition-all duration-200"
+                className="group relative flex flex-col gap-2.5 p-4 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 shadow-xs hover:shadow-md transition-all duration-200"
               >
                 {/* Header: Number, Name, Delete */}
                 <div className="flex items-center justify-between gap-3 w-full">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-7 h-7 rounded-xl bg-indigo-500/15 dark:bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-xs font-black text-indigo-600 dark:text-indigo-400 shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-indigo-500/20 dark:bg-indigo-500/25 border border-indigo-400/35 flex items-center justify-center text-xs font-black text-indigo-700 dark:text-indigo-200 shrink-0">
                       {index + 1}
                     </div>
                     <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
@@ -203,7 +203,7 @@ const ExerciseCard = ({
       {isAdding && (
         <div className="pt-4 mt-1 border-t border-slate-200/80 dark:border-white/10 space-y-3">
           <div className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5">
-            <LuPlus className="w-3.5 h-3.5 text-primary" />
+            <LuPlus className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-200" />
             <span>Add Exercise</span>
           </div>
 
@@ -291,6 +291,7 @@ const ExerciseCard = ({
             </Button>
             <Button
               type="button"
+              variant="black"
               onClick={handleSaveItem}
               className="px-4! py-2! text-xs"
             >

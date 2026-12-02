@@ -144,12 +144,6 @@ const useWorkoutPlanKPI = (options: UseWorkoutPlanKPIOptions = {}) => {
         id: "total-workout-plans",
         title: "Total Workout Plans",
         value: isLoading ? "..." : String(totalPlans),
-        subtitle: "Training routines",
-        change:
-          thisMonthPlansCount > 0
-            ? `+${thisMonthPlansCount} this month`
-            : `${totalPlans} total ${totalPlans === 1 ? "routine" : "routines"}`,
-        trend: thisMonthPlansCount > 0 ? "up" : "neutral",
         icon: LuDumbbell,
         color: "blue",
       },
@@ -157,57 +151,29 @@ const useWorkoutPlanKPI = (options: UseWorkoutPlanKPIOptions = {}) => {
         id: "active-workout-plans",
         title: "Active Routines",
         value: isLoading ? "..." : String(activePlansCount),
-        subtitle: "Currently available",
-        change: `${activeRate}% active rate`,
-        trend: activeRate >= 50 ? "up" : activeRate > 0 ? "neutral" : "down",
         icon: LuCircleCheck,
-        color: "green",
+        color: "emerald",
       },
       {
         id: "avg-training-frequency",
         title: "Avg. Training Days",
-        value:
-          isLoading
-            ? "..."
-            : avgTrainingDays > 0
-              ? `${avgTrainingDays} Days / Wk`
-              : "N/A",
-        subtitle: "Weekly split frequency",
-        change:
-          (activePlansCount > 0 ? activePlans : plans).length > 0 &&
-          maxTrainingDays > 0
-            ? `${minTrainingDays} - ${maxTrainingDays} days range`
-            : "No routine data",
-        trend: "neutral",
+        value: isLoading
+          ? "..."
+          : avgTrainingDays > 0
+            ? `${avgTrainingDays} Days / Wk`
+            : "N/A",
         icon: LuCalendar,
-        color: "orange",
+        color: "indigo",
       },
       {
         id: "top-workout-goal",
         title: "Top Goal",
         value: isLoading ? "..." : (topGoal?.name ?? "None"),
-        subtitle: topGoal
-          ? `${topGoal.count} ${topGoal.count === 1 ? "routine" : "routines"}`
-          : "No active plans",
-        change: topGoal ? "Primary training focus" : "No goal data",
-        trend: "neutral",
         icon: LuSparkles,
-        color: "purple",
+        color: "amber",
       },
     ];
-  }, [
-    loading,
-    totalPlans,
-    thisMonthPlansCount,
-    activePlansCount,
-    activeRate,
-    avgTrainingDays,
-    minTrainingDays,
-    maxTrainingDays,
-    topGoal,
-    activePlans,
-    plans,
-  ]);
+  }, [loading, totalPlans, activePlansCount, avgTrainingDays, topGoal]);
 
   return {
     plans,

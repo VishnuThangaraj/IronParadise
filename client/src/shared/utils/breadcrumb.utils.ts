@@ -54,7 +54,7 @@ export const generateBreadcrumbs = (
   }
 
   // Member Management & Self-Service
-  if (cleanPath.startsWith("/member")) {
+  if (cleanPath === "/member" || cleanPath.startsWith("/member/")) {
     // Self-Service Routes (Member Role)
     if (cleanPath === "/member/my-attendance") {
       return [{ label: "My Attendance", isCurrent: true }];
@@ -71,7 +71,7 @@ export const generateBreadcrumbs = (
 
     const memberParentPath = "/member/list";
 
-    if (cleanPath === "/member/list") {
+    if (cleanPath === "/member" || cleanPath === "/member/list") {
       return [
         { label: "Members", path: memberParentPath },
         { label: "Members List", isCurrent: true },
@@ -101,7 +101,7 @@ export const generateBreadcrumbs = (
   }
 
   // Trainer Management & Self-Service
-  if (cleanPath.startsWith("/trainer")) {
+  if (cleanPath === "/trainer" || cleanPath.startsWith("/trainer/")) {
     if (cleanPath === "/trainer/my-members") {
       return [{ label: "My Members", isCurrent: true }];
     }
@@ -216,9 +216,9 @@ export const generateBreadcrumbs = (
   }
 
   // Membership Plans
-  if (cleanPath.startsWith("/membership")) {
+  if (cleanPath === "/membership" || cleanPath.startsWith("/membership/")) {
     const membershipParentPath = "/membership/list";
-    if (cleanPath === "/membership/list") {
+    if (cleanPath === "/membership" || cleanPath === "/membership/list") {
       return [
         { label: "Membership Plans", path: membershipParentPath },
         { label: "Plans List", isCurrent: true },
@@ -230,18 +230,24 @@ export const generateBreadcrumbs = (
         { label: "Add New Plan", isCurrent: true },
       ];
     }
-    if (cleanPath.startsWith("/membership/edit/")) {
-      const id = cleanPath.replace("/membership/edit/", "");
+    if (
+      cleanPath === "/membership/edit" ||
+      cleanPath.startsWith("/membership/edit/")
+    ) {
+      const id = cleanPath.replace("/membership/edit", "").replace(/^\/+/, "");
       return [
         { label: "Membership Plans", path: membershipParentPath },
-        { label: id ? `Edit Plan (${id})` : "Edit Plan", isCurrent: true },
+        {
+          label: id ? `Edit Plan (${id.toUpperCase()})` : "Edit Plan",
+          isCurrent: true,
+        },
       ];
     }
     const planId = cleanPath.replace("/membership/", "");
     if (planId) {
       return [
         { label: "Membership Plans", path: membershipParentPath },
-        { label: `Plan Details (${planId})`, isCurrent: true },
+        { label: `Plan Details (${planId.toUpperCase()})`, isCurrent: true },
       ];
     }
   }

@@ -1,9 +1,11 @@
+import { useState, useEffect, useMemo } from "react";
 import { LuCrown, LuEye, LuPencil, LuTrash2 } from "react-icons/lu";
 
 import Chip from "@/shared/components/ui/chip/Chip";
 import Button from "@/shared/components/ui/buttons/Button";
 import Tooltip from "@/shared/components/ui/tooltip/Tooltip";
 import Container from "@/shared/components/ui/containers/Container";
+import Pagination from "@/shared/components/ui/pagination/Pagination";
 import { getDeterministicGradient } from "@/shared/utils/gradient-colors";
 
 import type { MembershipPlan } from "@/modules/membership-plan/types/membership-plan.types";
@@ -16,6 +18,8 @@ export interface MembershipPlanGridProps {
   viewPlan: (planId: string) => void;
 }
 
+const PAGE_SIZE = 9;
+
 const MembershipPlanGrid = ({
   rows,
   loading,
@@ -23,9 +27,21 @@ const MembershipPlanGrid = ({
   viewPlan,
   deletePlan,
 }: MembershipPlanGridProps) => {
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [rows.length]);
+
+  const paginatedRows = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return rows.slice(start, start + PAGE_SIZE);
+  }, [rows, currentPage]);
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-      {rows.map((row, index) => {
+    <div className="flex flex-col gap-6 w-full">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        {paginatedRows.map((row, index) => {
         const planFeaturesLength = row?.features?.length || 0;
         return (
           <Container
@@ -161,6 +177,15 @@ const MembershipPlanGrid = ({
           </Container>
         );
       })}
+      </div>
+
+      <Pagination
+        currentPage={currentPage}
+        totalItems={rows.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setCurrentPage}
+        itemLabel="membership plans"
+      />
     </div>
   );
 };

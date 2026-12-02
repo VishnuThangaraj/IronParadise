@@ -24,12 +24,14 @@ export const useMemberUpdate = (
   return useMutation({
     ...options,
     mutationFn: ({ id, data }: UpdateMemberVariables) => updateMember(id, data),
-    onSuccess: (...args) => {
+    onSuccess: async (...args) => {
       const [, variables] = args;
-      queryClient.invalidateQueries({
-        queryKey: memberKeys.detail(variables.id),
-      });
-      queryClient.invalidateQueries({ queryKey: memberKeys.lists() });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: memberKeys.detail(variables.id),
+        }),
+        queryClient.invalidateQueries({ queryKey: memberKeys.lists() }),
+      ]);
       options?.onSuccess?.(...args);
     },
   });

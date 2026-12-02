@@ -7,9 +7,9 @@ import {
   LuArrowLeft,
   LuCheck,
   LuCrown,
+  LuListChecks,
   LuPlus,
   LuSave,
-  LuSparkles,
   LuTag,
   LuX,
 } from "react-icons/lu";
@@ -21,7 +21,6 @@ import { useNavigation } from "@/shared/hooks/useNavigation";
 import FormField from "@/shared/components/ui/forms/FormField";
 import PageHeader from "@/shared/components/ui/page/PageHeader";
 import Container from "@/shared/components/ui/containers/Container";
-import { getDeterministicGradient } from "@/shared/utils/gradient-colors";
 
 import membershipPlanFields, {
   type MembershipPlanField,
@@ -67,8 +66,10 @@ const MembershipPlanFormInner = ({
       >
         {/* Section 1: Basic Information */}
         <div className="flex flex-col gap-5">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-200/80 dark:border-white/10">
-            <LuTag className="text-indigo-500 dark:text-indigo-400 w-5 h-5" />
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-200/80 dark:border-white/10">
+            <div className="w-8 h-8 rounded-lg bg-indigo-50/90 dark:bg-indigo-500/25 border border-indigo-200/80 dark:border-indigo-400/35 text-indigo-600 dark:text-indigo-200 flex items-center justify-center shrink-0">
+              <LuTag className="w-4 h-4" />
+            </div>
             <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
               Plan Details
             </h3>
@@ -147,8 +148,10 @@ const MembershipPlanFormInner = ({
         {/* Section 2: Features & Inclusions */}
         <div className="flex flex-col gap-5 pt-4 border-t border-slate-200/80 dark:border-white/10">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <LuSparkles className="text-indigo-500 dark:text-indigo-400 w-5 h-5" />
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-indigo-50/90 dark:bg-indigo-500/25 border border-indigo-200/80 dark:border-indigo-400/35 text-indigo-600 dark:text-indigo-200 flex items-center justify-center shrink-0">
+                <LuListChecks className="w-4 h-4" />
+              </div>
               <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
                 Plan Features & Privileges
               </h3>
@@ -189,17 +192,17 @@ const MembershipPlanFormInner = ({
               {formData.features.map((feature, idx) => (
                 <span
                   key={`feature-tag-${idx}`}
-                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/70 dark:bg-white/10 text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-white/15 shadow-xs transition-all hover:border-indigo-500/40"
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50/90 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-100 border border-indigo-200/80 dark:border-indigo-400/35 shadow-xs transition-all"
                 >
                   <LuCheck
                     size={14}
-                    className="text-emerald-500 shrink-0 font-bold"
+                    className="text-indigo-600 dark:text-indigo-200 shrink-0 font-bold"
                   />
                   <span>{feature}</span>
                   <button
                     type="button"
                     onClick={() => handleRemoveFeature(idx)}
-                    className="w-4 h-4 rounded-full flex items-center justify-center text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
+                    className="w-4 h-4 rounded-full flex items-center justify-center text-indigo-500 dark:text-indigo-200 hover:text-rose-500 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/20 transition-colors cursor-pointer"
                     aria-label={`Remove feature ${feature}`}
                   >
                     <LuX size={12} />
@@ -216,18 +219,14 @@ const MembershipPlanFormInner = ({
         </div>
 
         {/* Section 3: Live Preview Box */}
-        <div className="flex flex-col gap-3 p-5 rounded-2xl bg-indigo-50/40 dark:bg-indigo-950/20 border border-indigo-200/60 dark:border-indigo-500/20">
-          <div className="flex items-center gap-2 text-xs font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">
-            <LuCrown size={15} />
+        <div className="flex flex-col gap-3 p-5 rounded-2xl bg-indigo-500/5 dark:bg-indigo-500/20 border border-indigo-200/60 dark:border-indigo-400/35">
+          <div className="flex items-center gap-2 text-xs font-bold text-indigo-700 dark:text-indigo-100 uppercase tracking-wider">
+            <LuCrown size={15} className="text-indigo-600 dark:text-indigo-200" />
             <span>Live Card Preview</span>
           </div>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div className="flex items-center gap-3">
-              <div
-                className={`w-10 h-10 rounded-xl ${getDeterministicGradient(
-                  formData.planName || "New Plan",
-                )} flex items-center justify-center text-white shadow-sm shrink-0`}
-              >
+              <div className="w-10 h-10 rounded-xl bg-indigo-500/20 dark:bg-indigo-500/25 border border-indigo-400/35 text-indigo-700 dark:text-indigo-200 flex items-center justify-center shadow-xs shrink-0">
                 <LuCrown size={18} />
               </div>
               <div>
@@ -270,7 +269,7 @@ const MembershipPlanFormInner = ({
               navigate(
                 isEditMode && planId
                   ? `/membership/${planId.toLowerCase()}`
-                  : "/membership",
+                  : "/membership/list",
               )
             }
             disabled={isSubmitting}
@@ -279,7 +278,7 @@ const MembershipPlanFormInner = ({
           </Button>
           <Button
             type="submit"
-            variant="primary"
+            variant="black"
             size="md"
             loading={isSubmitting}
           >
@@ -348,11 +347,11 @@ const MembershipPlanForm = () => {
           }
         />
           <Button
-            variant="primary"
+            variant="black"
             size="sm"
             onClick={() => {
               if (isEditMode) navigate(-1)
-                else navigate('/membership')
+                else navigate('/membership/list')
             }}
             aria-label="Back"
           >

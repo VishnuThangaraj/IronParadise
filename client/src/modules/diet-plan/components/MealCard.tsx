@@ -60,11 +60,11 @@ const MealCard = ({
     <Container
       variant="secondary"
       key={`dpl-meal-${meal}`}
-      className="flex-col p-5! gap-2"
+      className="flex-col p-5! gap-2 rounded-2xl!"
     >
       <div className="flex justify-between gap-2.5 items-center">
         <div className="flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-primary" />
+          <span className="w-2 h-2 rounded-full bg-indigo-400" />
           <div className="uppercase font-semibold text-sm text-slate-800 dark:text-slate-100">
             {meal}
           </div>
@@ -73,7 +73,7 @@ const MealCard = ({
           <button
             type="button"
             onClick={() => setIsAdding((prev) => !prev)}
-            className="flex items-center text-xs text-primary font-semibold cursor-pointer select-none"
+            className="flex items-center text-xs text-indigo-600 dark:text-indigo-200 hover:text-indigo-700 dark:hover:text-indigo-100 font-semibold cursor-pointer select-none transition-colors"
           >
             <LuPlus className="w-3.5 h-3.5" />
             <span className="ms-1">Add Item</span>
@@ -260,6 +260,7 @@ const MealCard = ({
             </Button>
             <Button
               type="button"
+              variant="black"
               onClick={handleSaveItem}
               className="px-4! py-2! text-xs"
             >
