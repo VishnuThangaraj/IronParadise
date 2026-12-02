@@ -18,6 +18,7 @@ export type ButtonVariant =
   | "red"
   | "red-dark"
   | "dark-red"
+  | "black"
   | "empty";
 
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
@@ -73,6 +74,9 @@ const redStyles =
 const redDarkStyles =
   "font-bold text-white bg-linear-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 shadow-md shadow-rose-600/25 dark:shadow-lg dark:shadow-rose-600/40";
 
+const blackStyles =
+  "font-bold text-white dark:text-slate-900 bg-slate-900 dark:bg-slate-200 hover:bg-slate-800 dark:hover:bg-slate-300 shadow-md shadow-slate-900/20 dark:shadow-lg dark:shadow-white/10";
+
 const emptyStyles = "";
 
 const variantStylesMap: Record<ButtonVariant, string> = {
@@ -93,6 +97,7 @@ const variantStylesMap: Record<ButtonVariant, string> = {
   red: redStyles,
   "red-dark": redDarkStyles,
   "dark-red": redDarkStyles,
+  black: blackStyles,
   empty: emptyStyles,
 };
 

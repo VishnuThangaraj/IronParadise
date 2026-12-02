@@ -67,7 +67,14 @@ const useLogin = () => {
     [login, dispatch, addToast, navigate],
   );
 
-  return { login, setLogin, handleChange, handleSubmit };
+  const autoFillCredentials = useCallback((userId: string, password: string) => {
+    setLogin({
+      userId: userId.toUpperCase(),
+      password,
+    });
+  }, []);
+
+  return { login, setLogin, handleChange, handleSubmit, autoFillCredentials };
 };
 
 export default useLogin;

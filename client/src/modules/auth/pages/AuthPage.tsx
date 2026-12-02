@@ -18,10 +18,49 @@ import HeaderButton from "@/shared/components/ui/buttons/HeaderButton";
 import Container from "@/shared/components/ui/containers/Container";
 import { developerGithubURL } from "@/config/appConfig";
 import authFields, { type AuthField } from "../constants/auth.fields";
+import {
+  DemoCredentialsTag,
+  type DemoCredential,
+} from "../components/DemoCredentialsTag";
+
+const demoCredentials: DemoCredential[] = [
+  ...(import.meta.env.VITE_ADMIN_USERNAME && import.meta.env.VITE_ADMIN_PASSWORD
+    ? [
+        {
+          role: "admin" as const,
+          label: "Admin Access",
+          username: import.meta.env.VITE_ADMIN_USERNAME,
+          password: import.meta.env.VITE_ADMIN_PASSWORD,
+        },
+      ]
+    : []),
+  ...(import.meta.env.VITE_TRAINER_USERNAME &&
+  import.meta.env.VITE_TRAINER_PASSWORD
+    ? [
+        {
+          role: "trainer" as const,
+          label: "Trainer Access",
+          username: import.meta.env.VITE_TRAINER_USERNAME,
+          password: import.meta.env.VITE_TRAINER_PASSWORD,
+        },
+      ]
+    : []),
+  ...(import.meta.env.VITE_MEMBER_USERNAME &&
+  import.meta.env.VITE_MEMBER_PASSWORD
+    ? [
+        {
+          role: "member" as const,
+          label: "Member Access",
+          username: import.meta.env.VITE_MEMBER_USERNAME,
+          password: import.meta.env.VITE_MEMBER_PASSWORD,
+        },
+      ]
+    : []),
+];
 
 const AuthPage = () => {
   const [rememberPassword, setRememberPassword] = useState(false);
-  const { login, handleChange, handleSubmit } = useLogin();
+  const { login, handleChange, handleSubmit, autoFillCredentials } = useLogin();
   const { isDark, toggleTheme } = useTheme();
   const { navigate, openInNewTab } = useNavigation();
 
@@ -64,6 +103,12 @@ const AuthPage = () => {
           text="CONTACT US"
         />
       </div>
+
+      {/* Demo Credentials Tag */}
+      <DemoCredentialsTag
+        credentials={demoCredentials}
+        onAutoFill={autoFillCredentials}
+      />
 
       {/* Content */}
       <div className="relative z-10 flex min-h-screen items-center justify-center">
@@ -129,7 +174,7 @@ const AuthPage = () => {
                         color: "rgba(255, 255, 255, 0.3)",
                       },
                       "&.Mui-checked": {
-                        color: "#6366f1 !important",
+                        color: "black !important",
                       },
                     }}
                   />
@@ -137,14 +182,14 @@ const AuthPage = () => {
                     Remember me
                   </span>
                 </label>
-                <div className="cursor-pointer pe-1 text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 font-medium text-center">
+                <div className="cursor-pointer pe-1 text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors font-medium text-center">
                   Forgot Password ?
                 </div>
               </div>
               <div className="w-full mt-0.5 mb-1.5">
                 <Button
                   type="submit"
-                  variant="primary"
+                  variant="black"
                   className="w-full font-semibold text-sm"
                 >
                   Sign in

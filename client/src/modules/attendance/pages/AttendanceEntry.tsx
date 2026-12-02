@@ -189,12 +189,22 @@ const AttendanceEntry = () => {
   };
 
   const handleCheckIn = () => {
-    if (!selectedUser || checkInMutation.isPending || checkOutMutation.isPending) return;
+    if (
+      !selectedUser ||
+      checkInMutation.isPending ||
+      checkOutMutation.isPending
+    )
+      return;
     checkInMutation.mutate(selectedUser.userId);
   };
 
   const handleCheckOut = () => {
-    if (!selectedUser || checkInMutation.isPending || checkOutMutation.isPending) return;
+    if (
+      !selectedUser ||
+      checkInMutation.isPending ||
+      checkOutMutation.isPending
+    )
+      return;
     checkOutMutation.mutate(selectedUser.userId);
   };
 
@@ -301,10 +311,10 @@ const AttendanceEntry = () => {
           </div>
 
           {/* Main Card */}
-          <div className="w-full bg-white/95 dark:bg-[#0c1424]/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xl rounded-2xl md:rounded-3xl p-5 md:p-6 transition-all space-y-4">
+          <div className="w-full bg-linear-to-br from-white/70 via-slate-50/50 to-indigo-50/40 border border-white/60 shadow-xl shadow-slate-900/10 backdrop-blur-xl dark:from-slate-900/80 dark:via-slate-900/60 dark:to-slate-950/80 dark:border-white/10 dark:shadow-2xl dark:shadow-black/50 rounded-2xl md:rounded-3xl p-5 md:p-6 transition-all duration-300 space-y-4">
             {/* Search Bar Input */}
-            <div className="relative flex items-center gap-3 px-4 py-3 rounded-xl md:rounded-2xl bg-slate-100/90 dark:bg-slate-950/80 border border-indigo-400/80 dark:border-indigo-500/60 shadow-[0_0_15px_rgba(99,102,241,0.12)] focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/25 transition-all">
-              <FiSearch className="text-indigo-600 dark:text-indigo-400 w-5 h-5 shrink-0" />
+            <div className="relative flex items-center gap-3 px-4 py-3 rounded-xl md:rounded-2xl bg-white/40 backdrop-blur-md border border-white/60 shadow-sm hover:bg-white/50 focus-within:bg-white/70 focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/20 dark:bg-slate-900/50 dark:border-white/10 dark:hover:bg-slate-900/70 dark:focus-within:bg-slate-900/80 dark:focus-within:border-slate-300 dark:focus-within:ring-slate-300/25 transition-all duration-300">
+              <FiSearch className="text-slate-500 dark:text-slate-400 w-5 h-5 shrink-0" />
               <input
                 ref={inputRef}
                 type="text"
@@ -355,8 +365,8 @@ const AttendanceEntry = () => {
                         {selectedUser.fullName}
                       </h2>
                       <p className="text-xs font-semibold tracking-wider uppercase text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                        {selectedUser.role === "trainer" ? "TRAINER" : "MEMBER"} •{" "}
-                        {selectedUser.userId}
+                        {selectedUser.role === "trainer" ? "TRAINER" : "MEMBER"}{" "}
+                        • {selectedUser.userId}
                       </p>
                     </div>
                   </div>
@@ -480,7 +490,9 @@ const AttendanceEntry = () => {
                 <div className="space-y-3 pt-1">
                   {/* CHECK IN button */}
                   <Button
-                    variant={!selectedUser.isCheckedIn ? "green-dark" : "secondary"}
+                    variant={
+                      !selectedUser.isCheckedIn ? "green-dark" : "secondary"
+                    }
                     size="lg"
                     type="button"
                     loading={checkInMutation.isPending}
@@ -508,7 +520,9 @@ const AttendanceEntry = () => {
 
                   {/* CHECK OUT button */}
                   <Button
-                    variant={selectedUser.isCheckedIn ? "red-dark" : "secondary"}
+                    variant={
+                      selectedUser.isCheckedIn ? "red-dark" : "secondary"
+                    }
                     size="lg"
                     type="button"
                     loading={checkOutMutation.isPending}
@@ -547,7 +561,9 @@ const AttendanceEntry = () => {
                 ) : isFetching ? (
                   <div className="py-10 flex flex-col items-center justify-center gap-2.5 text-slate-500 dark:text-slate-400">
                     <FiLoader className="w-6 h-6 animate-spin text-indigo-600 dark:text-indigo-400" />
-                    <span className="text-xs font-medium">Searching records...</span>
+                    <span className="text-xs font-medium">
+                      Searching records...
+                    </span>
                   </div>
                 ) : isError ? (
                   <div className="py-8 px-4 text-center text-rose-500">
@@ -558,7 +574,8 @@ const AttendanceEntry = () => {
                 ) : users.length === 0 ? (
                   <div className="py-8 px-4 text-center">
                     <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
-                      No active members or trainers found matching &ldquo;{debouncedSearchTerm}&rdquo;
+                      No active members or trainers found matching &ldquo;
+                      {debouncedSearchTerm}&rdquo;
                     </p>
                     <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
                       Try searching by full name, ID, or phone number.
@@ -614,18 +631,9 @@ const AttendanceEntry = () => {
                             />
 
                             {user.isCheckedIn ? (
-                              <Chip
-                                variant="active"
-                                size="xs"
-                                dot
-                                label="In"
-                              />
+                              <Chip variant="active" size="xs" dot label="In" />
                             ) : (
-                              <Chip
-                                variant="gray"
-                                size="xs"
-                                label="Offline"
-                              />
+                              <Chip variant="gray" size="xs" label="Offline" />
                             )}
                           </div>
                         </div>

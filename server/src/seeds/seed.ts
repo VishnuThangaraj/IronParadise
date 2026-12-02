@@ -65,7 +65,9 @@ async function syncCounterSequence(
  * Seeds membership plans and updates the corresponding auto-increment counter.
  */
 async function seedMembershipPlans(): Promise<void> {
-  console.log(`[INFO] Seeding Membership Plans (${membershipPlans.length} records)...`);
+  console.log(
+    `[INFO] Seeding Membership Plans (${membershipPlans.length} records)...`,
+  );
 
   await MembershipPlanModel.deleteMany({});
   console.log("[INFO] Cleared existing Membership Plans collection.");
@@ -73,9 +75,15 @@ async function seedMembershipPlans(): Promise<void> {
   await MembershipPlanModel.insertMany(membershipPlans);
   console.log(`[SUCCESS] Inserted ${membershipPlans.length} Membership Plans.`);
 
-  const maxSeq = await syncCounterSequence("membershipPlan", membershipPlans, "membershipPlanId");
+  const maxSeq = await syncCounterSequence(
+    "membershipPlan",
+    membershipPlans,
+    "membershipPlanId",
+  );
   const nextId = `MPL-${String(maxSeq + 1).padStart(3, "0")}`;
-  console.log(`[INFO] Synchronized counter 'membershipPlan' to sequence ${maxSeq}. Next ID: ${nextId}`);
+  console.log(
+    `[INFO] Synchronized counter 'membershipPlan' to sequence ${maxSeq}. Next ID: ${nextId}`,
+  );
 }
 
 /**
@@ -92,14 +100,18 @@ async function seedDietPlans(): Promise<void> {
 
   const maxSeq = await syncCounterSequence("dietPlan", dietPlans, "dietPlanId");
   const nextId = `DPL-${String(maxSeq + 1).padStart(3, "0")}`;
-  console.log(`[INFO] Synchronized counter 'dietPlan' to sequence ${maxSeq}. Next ID: ${nextId}`);
+  console.log(
+    `[INFO] Synchronized counter 'dietPlan' to sequence ${maxSeq}. Next ID: ${nextId}`,
+  );
 }
 
 /**
  * Seeds workout plans and updates the corresponding auto-increment counter.
  */
 async function seedWorkoutPlans(): Promise<void> {
-  console.log(`[INFO] Seeding Workout Plans (${workoutPlans.length} records)...`);
+  console.log(
+    `[INFO] Seeding Workout Plans (${workoutPlans.length} records)...`,
+  );
 
   await WorkoutPlanModel.deleteMany({});
   console.log("[INFO] Cleared existing Workout Plans collection.");
@@ -107,9 +119,15 @@ async function seedWorkoutPlans(): Promise<void> {
   await WorkoutPlanModel.insertMany(workoutPlans);
   console.log(`[SUCCESS] Inserted ${workoutPlans.length} Workout Plans.`);
 
-  const maxSeq = await syncCounterSequence("workoutPlan", workoutPlans, "workoutPlanId");
+  const maxSeq = await syncCounterSequence(
+    "workoutPlan",
+    workoutPlans,
+    "workoutPlanId",
+  );
   const nextId = `WPL-${String(maxSeq + 1).padStart(3, "0")}`;
-  console.log(`[INFO] Synchronized counter 'workoutPlan' to sequence ${maxSeq}. Next ID: ${nextId}`);
+  console.log(
+    `[INFO] Synchronized counter 'workoutPlan' to sequence ${maxSeq}. Next ID: ${nextId}`,
+  );
 }
 
 /**
@@ -124,7 +142,7 @@ async function seedTrainers(): Promise<void> {
   await CredentialModel.deleteMany({ userType: "trainer" });
   console.log("[INFO] Cleared existing Trainer-related collections.");
 
-  const defaultPasswordHash = await hashPassword("Password@123");
+  const defaultPasswordHash = await hashPassword("ironparadise@123");
 
   const userDocs = [];
   const detailDocs = [];
@@ -154,7 +172,11 @@ async function seedTrainers(): Promise<void> {
       specialization: trn.specialization ?? ["General"],
       shiftTime: trn.shiftTime,
       joinDate: trn.joinDate ? new Date(trn.joinDate) : new Date(),
-      employmentStatus: (trn.employmentStatus ?? "active") as "active" | "inactive" | "on_leave" | "terminated",
+      employmentStatus: (trn.employmentStatus ?? "active") as
+        | "active"
+        | "inactive"
+        | "on_leave"
+        | "terminated",
     });
 
     paymentDocs.push({
@@ -176,11 +198,15 @@ async function seedTrainers(): Promise<void> {
   await TrainerDetailsModel.insertMany(detailDocs);
   await TrainerPaymentModel.insertMany(paymentDocs);
   await CredentialModel.insertMany(credentialDocs);
-  console.log(`[SUCCESS] Inserted ${trainers.length} Trainers (Users, Details, Payments, Credentials).`);
+  console.log(
+    `[SUCCESS] Inserted ${trainers.length} Trainers (Users, Details, Payments, Credentials).`,
+  );
 
   const maxSeq = await syncCounterSequence("trainer", trainers, "userId");
   const nextId = `TRN-${String(maxSeq + 1).padStart(3, "0")}`;
-  console.log(`[INFO] Synchronized counter 'trainer' to sequence ${maxSeq}. Next ID: ${nextId}`);
+  console.log(
+    `[INFO] Synchronized counter 'trainer' to sequence ${maxSeq}. Next ID: ${nextId}`,
+  );
 }
 
 /**
@@ -196,7 +222,7 @@ async function seedMembers(): Promise<void> {
   await CredentialModel.deleteMany({ userType: "member" });
   console.log("[INFO] Cleared existing Member-related collections.");
 
-  const defaultPasswordHash = await hashPassword("Password@123");
+  const defaultPasswordHash = await hashPassword("ironparadise@123");
 
   const userDocs = [];
   const credentialDocs = [];
@@ -243,7 +269,9 @@ async function seedMembers(): Promise<void> {
   await CredentialModel.insertMany(credentialDocs);
 
   // Generate Member Payments & Receipts
-  const planPriceMap = new Map(membershipPlans.map((p) => [p.membershipPlanId, p.price]));
+  const planPriceMap = new Map(
+    membershipPlans.map((p) => [p.membershipPlanId, p.price]),
+  );
   const paymentDocs = [];
   const receiptDocs = [];
 
@@ -342,12 +370,20 @@ async function seedMembers(): Promise<void> {
 
   const maxMemberSeq = await syncCounterSequence("member", members, "userId");
   const nextMemberId = `MBR-${String(maxMemberSeq + 1).padStart(3, "0")}`;
-  console.log(`[INFO] Synchronized counter 'member' to sequence ${maxMemberSeq}. Next ID: ${nextMemberId}`);
+  console.log(
+    `[INFO] Synchronized counter 'member' to sequence ${maxMemberSeq}. Next ID: ${nextMemberId}`,
+  );
 
   if (assignmentDocs.length > 0) {
-    const maxAssignmentSeq = await syncCounterSequence("assignment", assignmentDocs, "assignmentId");
+    const maxAssignmentSeq = await syncCounterSequence(
+      "assignment",
+      assignmentDocs,
+      "assignmentId",
+    );
     const nextAssignmentId = `MAS-${String(maxAssignmentSeq + 1).padStart(3, "0")}`;
-    console.log(`[INFO] Synchronized counter 'assignment' to sequence ${maxAssignmentSeq}. Next ID: ${nextAssignmentId}`);
+    console.log(
+      `[INFO] Synchronized counter 'assignment' to sequence ${maxAssignmentSeq}. Next ID: ${nextAssignmentId}`,
+    );
   }
 
   if (paymentDocs.length > 0) {
@@ -370,7 +406,9 @@ async function seedMembers(): Promise<void> {
  * Seeds member measurements (20 records per member).
  */
 async function seedMemberMeasurements(): Promise<void> {
-  console.log(`[INFO] Seeding Member Measurements (${memberMeasurements.length} records)...`);
+  console.log(
+    `[INFO] Seeding Member Measurements (${memberMeasurements.length} records)...`,
+  );
 
   await MemberMeasurementModel.deleteMany({});
   console.log("[INFO] Cleared existing Member Measurements collection.");
@@ -479,18 +517,109 @@ async function seedAttendance(): Promise<void> {
     checkIn: new Date(att.checkIn),
     checkOut: att.checkOut ? new Date(att.checkOut) : null,
     durationMinutes: att.durationMinutes ?? 0,
-    status: att.status as "present" | "absent" | "checked_in" | "checked_out" | "late" | "half_day",
-    entryMethod: att.entryMethod as "kiosk" | "manual" | "qr" | "rfid" | "biometric",
+    status: att.status as
+      | "present"
+      | "absent"
+      | "checked_in"
+      | "checked_out"
+      | "late"
+      | "half_day",
+    entryMethod: att.entryMethod as
+      | "kiosk"
+      | "manual"
+      | "qr"
+      | "rfid"
+      | "biometric",
     notes: att.notes ?? "",
   }));
 
   await AttendanceModel.insertMany(attendanceDocs);
-  console.log(`[SUCCESS] Inserted ${attendanceDocs.length} Attendance records.`);
+  console.log(
+    `[SUCCESS] Inserted ${attendanceDocs.length} Attendance records.`,
+  );
 
-  const maxSeq = await syncCounterSequence("attendance", attendances, "attendanceId");
+  const maxSeq = await syncCounterSequence(
+    "attendance",
+    attendances,
+    "attendanceId",
+  );
   const nextId = `ATT-${String(maxSeq + 1).padStart(3, "0")}`;
   console.log(
     `[INFO] Synchronized counter 'attendance' to sequence ${maxSeq}. Next ID: ${nextId}`,
+  );
+}
+
+/**
+ * Seeds the initial admin user from environment variables if no admin exists.
+ */
+async function seedAdmin(): Promise<void> {
+  const existingAdmin = await UserModel.findOne({ role: "admin" });
+  if (existingAdmin) {
+    console.log(
+      `[INFO] Admin user already exists (${existingAdmin.email}). Skipping admin seed.`,
+    );
+    return;
+  }
+
+  const fullName = process.env.ADMIN_FULL_NAME?.trim();
+  const email = process.env.ADMIN_EMAIL?.toLowerCase().trim();
+  const password = process.env.ADMIN_PASSWORD;
+  const gender = (process.env.ADMIN_GENDER?.trim() || "male") as
+    | "male"
+    | "female"
+    | "other";
+  const phone = process.env.ADMIN_PHONE?.trim() || "";
+  const address = process.env.ADMIN_ADDRESS?.trim() || "";
+  const profileImage = process.env.ADMIN_PROFILE_IMAGE?.trim() || "";
+
+  if (!fullName || !email || !password) {
+    console.warn(
+      "[WARN] Missing ADMIN_FULL_NAME, ADMIN_EMAIL, or ADMIN_PASSWORD in .env. Skipping admin seed.",
+    );
+    return;
+  }
+
+  const userId = "ADM-001";
+  const passwordHash = await hashPassword(password);
+
+  await UserModel.create({
+    userId,
+    fullName,
+    email,
+    phone,
+    gender,
+    address,
+    profileImage,
+    role: "admin",
+    permissions: [
+      "admins",
+      "trainers",
+      "members",
+      "dietplans",
+      "workoutplans",
+      "memberships",
+      "events",
+      "enquiry",
+      "attendance",
+      "message",
+    ],
+    isActive: true,
+  });
+
+  await CredentialModel.create({
+    userId,
+    userType: "admin",
+    passwordHash,
+  });
+
+  await CounterModel.findByIdAndUpdate(
+    "admin",
+    { $set: { sequence: 1 } },
+    { upsert: true, returnDocument: "after" },
+  );
+
+  console.log(
+    `[SUCCESS] Seeded initial Admin user (${email}, userId: ${userId}).`,
   );
 }
 
@@ -504,6 +633,7 @@ async function runSeed(): Promise<void> {
   try {
     await connectDB();
 
+    await seedAdmin();
     await seedMembershipPlans();
     await seedDietPlans();
     await seedWorkoutPlans();
@@ -515,7 +645,9 @@ async function runSeed(): Promise<void> {
     await seedAttendance();
 
     const duration = ((Date.now() - startTime) / 1000).toFixed(2);
-    console.log(`[SUCCESS] Database seeding completed successfully in ${duration}s.`);
+    console.log(
+      `[SUCCESS] Database seeding completed successfully in ${duration}s.`,
+    );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     console.error(`[ERROR] Database seeding failed: ${message}`);

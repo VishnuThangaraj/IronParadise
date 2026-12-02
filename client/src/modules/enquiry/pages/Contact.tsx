@@ -12,6 +12,7 @@ import { useToast } from "@/shared/components/ui/toast";
 import { developerGithubURL } from "@/config/appConfig";
 
 import Input from "@/shared/components/ui/forms/Input";
+import Select from "@/shared/components/ui/forms/Select";
 import FormField from "@/shared/components/ui/forms/FormField";
 import Button from "@/shared/components/ui/buttons/Button";
 import HeaderButton from "@/shared/components/ui/buttons/HeaderButton";
@@ -236,52 +237,22 @@ const Contact = () => {
                     >
                       I am a...
                     </label>
-                    <div className="relative">
-                      <select
-                        id="role"
-                        name="role"
-                        value={formData.role}
-                        onChange={handleChange}
-                        className="block w-full rounded-md border border-white/60 px-3 py-2 bg-white/40 backdrop-blur-md text-slate-900 shadow-sm hover:bg-white/50 focus:bg-white/70 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 sm:text-sm transition-all duration-300 dark:border-white/10 dark:bg-slate-900/50 dark:text-white dark:hover:bg-slate-900/70 dark:focus:bg-slate-900/80 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/50 cursor-pointer appearance-none"
-                      >
-                        <option
-                          value="trainer"
-                          className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
-                        >
-                          Trainer
-                        </option>
-                        <option
-                          value="member"
-                          className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
-                        >
-                          Member
-                        </option>
-                        <option
-                          value="visitor"
-                          className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
-                        >
-                          Visitor
-                        </option>
-                        <option
-                          value="other"
-                          className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
-                        >
-                          Other
-                        </option>
-                      </select>
-                      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 dark:text-slate-400">
-                        <svg
-                          className="w-4 h-4 fill-current"
-                          viewBox="0 0 20 20"
-                        >
-                          <path
-                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                            clipRule="evenodd"
-                            fillRule="evenodd"
-                          />
-                        </svg>
-                      </div>
-                    </div>
+                    <Select
+                      id="role"
+                      value={formData.role}
+                      onChange={(val) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          role: val as "trainer" | "member" | "visitor" | "other",
+                        }))
+                      }
+                      options={[
+                        { value: "trainer", label: "Trainer" },
+                        { value: "member", label: "Member" },
+                        { value: "visitor", label: "Visitor" },
+                        { value: "other", label: "Other" },
+                      ]}
+                    />
                   </div>
                 </FormField>
 
@@ -316,10 +287,10 @@ const Contact = () => {
                 <div className="col-span-1 sm:col-span-12 w-full mt-3 mb-1.5">
                   <Button
                     type="submit"
-                    variant="primary"
+                    variant="black"
                     disabled={isSubmitting}
                     loading={isSubmitting}
-                    className="w-full font-semibold text-sm gap-2"
+                    className="w-full! font-semibold text-sm gap-2"
                   >
                     <FiSend className="w-4 h-4" />
                     <span>{isSubmitting ? "Submitting..." : "SUBMIT ENQUIRY"}</span>
