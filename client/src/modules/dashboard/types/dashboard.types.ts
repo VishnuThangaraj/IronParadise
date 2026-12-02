@@ -59,11 +59,15 @@ export interface PlanDistributionItem {
   price: number;
 }
 
-export interface Demographics {
+export interface GenderCounts {
   male: number;
   female: number;
   other: number;
   total: number;
+}
+
+export interface Demographics extends GenderCounts {
+  trainer?: GenderCounts;
 }
 
 export interface PlansOverview {

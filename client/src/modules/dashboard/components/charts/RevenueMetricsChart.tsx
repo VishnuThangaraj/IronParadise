@@ -92,7 +92,7 @@ export const RevenueMetricsChart = ({
       <div className="relative mt-2 w-full">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="w-full h-auto overflow-visible"
+          className="w-full h-auto"
         >
           {/* Grid lines */}
           {gridTicks.map((ratio, i) => {
@@ -128,11 +128,14 @@ export const RevenueMetricsChart = ({
             const collectedHeight = (trend.collected / maxMonthlyVal) * chartHeight;
             const dueHeight = (trend.due / maxMonthlyVal) * chartHeight;
 
+            const collectedH = Math.max(collectedHeight, 2);
+            const dueH = Math.max(dueHeight, 2);
+
             const collectedX = groupCenter - barWidth - 1.5;
             const dueX = groupCenter + 1.5;
 
-            const collectedY = paddingTop + chartHeight - collectedHeight;
-            const dueY = paddingTop + chartHeight - dueHeight;
+            const collectedY = paddingTop + chartHeight - collectedH;
+            const dueY = paddingTop + chartHeight - dueH;
 
             const isHovered = hoveredIdx === i;
 
@@ -155,12 +158,13 @@ export const RevenueMetricsChart = ({
                   x={collectedX}
                   y={collectedY}
                   width={barWidth}
-                  height={Math.max(collectedHeight, 2)}
+                  height={collectedH}
                   rx="3.5"
                   fill="#10b981"
                   className="transition-opacity hover:opacity-90"
-                  initial={{ height: 0, y: paddingTop + chartHeight }}
-                  animate={{ height: Math.max(collectedHeight, 2), y: collectedY }}
+                  style={{ transformOrigin: `${collectedX + barWidth / 2}px ${paddingTop + chartHeight}px` }}
+                  initial={{ scaleY: 0 }}
+                  animate={{ scaleY: 1 }}
                   transition={{ duration: 0.6, delay: i * 0.05 }}
                 />
 
@@ -169,12 +173,13 @@ export const RevenueMetricsChart = ({
                   x={dueX}
                   y={dueY}
                   width={barWidth}
-                  height={Math.max(dueHeight, 2)}
+                  height={dueH}
                   rx="3.5"
                   fill="#f43f5e"
                   className="transition-opacity hover:opacity-90"
-                  initial={{ height: 0, y: paddingTop + chartHeight }}
-                  animate={{ height: Math.max(dueHeight, 2), y: dueY }}
+                  style={{ transformOrigin: `${dueX + barWidth / 2}px ${paddingTop + chartHeight}px` }}
+                  initial={{ scaleY: 0 }}
+                  animate={{ scaleY: 1 }}
                   transition={{ duration: 0.6, delay: i * 0.05 + 0.02 }}
                 />
 

@@ -1,5 +1,4 @@
-import { useNavigate } from "react-router-dom";
-import { LuCircleCheck, LuClock, LuArrowRight, LuQrCode, LuUserCheck } from "react-icons/lu";
+import { LuClock, LuQrCode } from "react-icons/lu";
 import Container from "@/shared/components/ui/containers/Container";
 import type { DashboardCheckIn } from "../../types/dashboard.types";
 
@@ -12,8 +11,6 @@ export const RecentCheckInsWidget = ({
   checkIns = [],
   className = "",
 }: RecentCheckInsWidgetProps) => {
-  const navigate = useNavigate();
-
   const formatTime = (isoString: string) => {
     if (!isoString) return "";
     const date = new Date(isoString);
@@ -44,9 +41,6 @@ export const RecentCheckInsWidget = ({
       {/* Widget Header */}
       <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-slate-800">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400 border border-emerald-500/20">
-            <LuUserCheck className="w-4 h-4" />
-          </div>
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
               Live Check-In Activity
@@ -56,14 +50,6 @@ export const RecentCheckInsWidget = ({
             </p>
           </div>
         </div>
-
-        <button
-          onClick={() => navigate("/attendance")}
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors cursor-pointer group"
-        >
-          <span>All Attendance</span>
-          <LuArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-        </button>
       </div>
 
       {/* Feed list */}
@@ -126,20 +112,6 @@ export const RecentCheckInsWidget = ({
             );
           })
         )}
-      </div>
-
-      {/* Footer footer quick action */}
-      <div className="pt-2.5 mt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
-        <span className="flex items-center gap-1.5">
-          <LuCircleCheck className="w-3.5 h-3.5 text-emerald-500" />
-          Kiosk scanner online
-        </span>
-        <button
-          onClick={() => navigate("/attendance-kiosk")}
-          className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
-        >
-          Launch Kiosk Mode
-        </button>
       </div>
     </Container>
   );

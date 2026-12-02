@@ -36,6 +36,7 @@ class DashboardService {
     const endOfToday = new Date(currentYear, currentMonth, now.getDate(), 23, 59, 59, 999);
 
     const startOfMonth = new Date(currentYear, currentMonth, 1, 0, 0, 0, 0);
+    const endOfMonth = new Date(currentYear, currentMonth + 1, 0, 23, 59, 59, 999);
     const startOfLastMonth = new Date(currentYear, currentMonth - 1, 1, 0, 0, 0, 0);
     const endOfLastMonth = new Date(currentYear, currentMonth, 0, 23, 59, 59, 999);
 
@@ -49,6 +50,7 @@ class DashboardService {
       totalTrainers,
       activeTrainers,
       genderStats,
+      trainerGenderStats,
       todayAttendanceCount,
       currentlyCheckedInCount,
       latestAttendanceDoc,
@@ -83,9 +85,13 @@ class DashboardService {
       UserModel.countDocuments({ role: "trainer" }),
       UserModel.countDocuments({ role: "trainer", isActive: true }),
 
-      // 3. Gender breakdown
+      // 3. Gender breakdown (members & trainers)
       UserModel.aggregate<{ _id: string; count: number }>([
         { $match: { role: "member" } },
+        { $group: { _id: "$gender", count: { $sum: 1 } } },
+      ]),
+      UserModel.aggregate<{ _id: string; count: number }>([
+        { $match: { role: "trainer" } },
         { $group: { _id: "$gender", count: { $sum: 1 } } },
       ]),
 
@@ -150,15 +156,21 @@ class DashboardService {
         { $sort: { "_id.year": 1, "_id.month": 1 } },
       ]),
 
-      // 8. Membership Plan Distribution from Assignments
+      // 8. Membership Plan Distribution from Subscriptions (most subscribed plans)
       MemberAssignmentModel.aggregate<{ _id: string; count: number }>([
-        { $match: { membershipPlanId: { $ne: null } } },
+        {
+          $match: {
+            membershipPlanId: { $ne: null },
+            status: { $ne: "CANCELLED" },
+          },
+        },
         { $group: { _id: "$membershipPlanId", count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
       ]),
 
-      // 9. All Active Membership Plans
-      MembershipPlanModel.find({ isActive: true })
-        .select("membershipPlanId planName price durationMonths")
+      // 9. Membership Plans (active or referenced by existing subscriptions)
+      MembershipPlanModel.find()
+        .select("membershipPlanId planName price durationMonths isActive")
         .lean(),
 
       // 10. Workout & Diet Plans
@@ -169,8 +181,11 @@ class DashboardService {
       // 11. Recent Attendance Records
       AttendanceModel.find().sort({ checkIn: -1 }).limit(6).lean(),
 
-      // 12. Upcoming Events
-      EventModal.find({ isActive: true })
+      // 12. Upcoming Events (current day through end of current month)
+      EventModal.find({
+        isActive: true,
+        date: { $gte: startOfToday, $lte: endOfMonth },
+      })
         .sort({ date: 1 })
         .limit(10)
         .lean(),
@@ -220,17 +235,23 @@ class DashboardService {
     }
 
     // Demographics mapping
-    const demographics = {
-      male: 0,
-      female: 0,
-      other: 0,
-      total: totalMembers,
+    const buildGenderCounts = (
+      stats: { _id: string; count: number }[],
+      total: number
+    ) => {
+      const counts = { male: 0, female: 0, other: 0, total };
+      for (const stat of stats) {
+        if (stat._id === "male") counts.male = stat.count;
+        else if (stat._id === "female") counts.female = stat.count;
+        else counts.other += stat.count;
+      }
+      return counts;
     };
-    for (const stat of genderStats) {
-      if (stat._id === "male") demographics.male = stat.count;
-      else if (stat._id === "female") demographics.female = stat.count;
-      else demographics.other += stat.count;
-    }
+
+    const demographics = {
+      ...buildGenderCounts(genderStats, totalMembers),
+      trainer: buildGenderCounts(trainerGenderStats, totalTrainers),
+    };
 
     // Financial calculations
     const financialStats = paymentAggregate[0] || {
@@ -284,14 +305,11 @@ class DashboardService {
       });
     }
 
-    // 14-Day Attendance Time Series
-    // Determine the anchor date for attendance (latest recorded attendance date or today)
-    const anchorDate = latestAttendanceDoc?.date
-      ? new Date(latestAttendanceDoc.date)
-      : now;
-    const endDate = anchorDate.getTime() > now.getTime() ? anchorDate : now;
-    const startDate = new Date(endDate);
-    startDate.setDate(startDate.getDate() - 13);
+    // 7-Day Attendance Time Series (last 1 week from the current date)
+    const endDate = new Date(now);
+    endDate.setHours(23, 59, 59, 999);
+    const startDate = new Date(now);
+    startDate.setDate(startDate.getDate() - 6);
     startDate.setHours(0, 0, 0, 0);
 
     const attendanceTrendAgg = await AttendanceModel.aggregate<{
@@ -369,24 +387,33 @@ class DashboardService {
       });
     }
 
-    // Plan Distribution Calculation
-    const totalAssignments = assignmentsByPlan.reduce((acc, curr) => acc + curr.count, 0);
-    const planDistribution: PlanDistributionItem[] = membershipPlans.map((plan) => {
-      const match = assignmentsByPlan.find(
-        (a) => a._id === plan.membershipPlanId,
-      );
-      const count = match?.count || 0;
-      const percentage =
-        totalAssignments > 0 ? Math.round((count / totalAssignments) * 100) : 0;
-      return {
-        planId: plan.membershipPlanId,
-        planName: plan.planName,
-        count,
-        percentage,
-        durationMonths: plan.durationMonths,
-        price: plan.price,
-      };
-    });
+    // Plan Distribution Calculation (sorted by most subscribed)
+    const assignmentCountMap = new Map(
+      assignmentsByPlan.map((a) => [a._id, a.count]),
+    );
+    const eligiblePlans = membershipPlans.filter(
+      (plan) =>
+        plan.isActive || (assignmentCountMap.get(plan.membershipPlanId) || 0) > 0,
+    );
+    const totalAssignments = eligiblePlans.reduce(
+      (acc, plan) => acc + (assignmentCountMap.get(plan.membershipPlanId) || 0),
+      0,
+    );
+    const planDistribution: PlanDistributionItem[] = eligiblePlans
+      .map((plan) => {
+        const count = assignmentCountMap.get(plan.membershipPlanId) || 0;
+        const percentage =
+          totalAssignments > 0 ? Math.round((count / totalAssignments) * 100) : 0;
+        return {
+          planId: plan.membershipPlanId,
+          planName: plan.planName,
+          count,
+          percentage,
+          durationMonths: plan.durationMonths,
+          price: plan.price,
+        };
+      })
+      .sort((a, b) => b.count - a.count || a.planName.localeCompare(b.planName));
 
     // Populate user profile info for recent check-ins
     const recentUserIds = recentAttendanceDocs.map((doc) => doc.userId);
@@ -411,9 +438,8 @@ class DashboardService {
       };
     });
 
-    // Format Upcoming Events
+    // Format Upcoming Events (today through end of current month)
     const upcomingEvents: DashboardEvent[] = upcomingEventsDocs
-      .filter((ev) => new Date(ev.date) >= startOfToday)
       .slice(0, 5)
       .map((ev) => ({
         eventId: ev.eventId,
@@ -424,32 +450,26 @@ class DashboardService {
         visibility: ev.visibility || "all",
       }));
 
-    // If no future events, include the latest 5 active events for visibility
-    if (upcomingEvents.length === 0 && upcomingEventsDocs.length > 0) {
-      upcomingEventsDocs.slice(0, 5).forEach((ev) => {
-        upcomingEvents.push({
-          eventId: ev.eventId,
-          title: ev.title,
-          description: ev.description || "",
-          date: new Date(ev.date).toISOString(),
-          time: ev.time,
-          visibility: ev.visibility || "all",
-        });
+    // Format Birthdays (prioritize today and upcoming days in the current month)
+    const todayDay = now.getDate();
+    const birthdaysThisMonth: DashboardBirthday[] = birthdaysDocs
+      .map((user) => {
+        const dobDate = user.dob ? new Date(user.dob) : new Date();
+        return {
+          userId: user.userId,
+          fullName: user.fullName,
+          role: user.role as "member" | "trainer",
+          dob: user.dob ? new Date(user.dob).toISOString() : "",
+          profileImage: user.profileImage || "",
+          day: dobDate.getDate(),
+        };
+      })
+      .sort((a, b) => {
+        const aPassed = a.day < todayDay ? 1 : 0;
+        const bPassed = b.day < todayDay ? 1 : 0;
+        if (aPassed !== bPassed) return aPassed - bPassed;
+        return a.day - b.day;
       });
-    }
-
-    // Format Birthdays
-    const birthdaysThisMonth: DashboardBirthday[] = birthdaysDocs.map((user) => {
-      const dobDate = user.dob ? new Date(user.dob) : new Date();
-      return {
-        userId: user.userId,
-        fullName: user.fullName,
-        role: user.role as "member" | "trainer",
-        dob: user.dob ? new Date(user.dob).toISOString() : "",
-        profileImage: user.profileImage || "",
-        day: dobDate.getDate(),
-      };
-    }).sort((a, b) => a.day - b.day);
 
     // Format Enquiries
     const recentEnquiries: DashboardEnquiry[] = recentEnquiriesDocs.map((enq) => ({

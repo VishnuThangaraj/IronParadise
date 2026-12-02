@@ -29,7 +29,7 @@ import type {
 const DashboardSkeleton = () => (
   <div className="flex flex-col gap-6 w-full animate-pulse select-none">
     {/* KPI skeletons */}
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5 w-full">
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 w-full">
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
@@ -61,8 +61,7 @@ const DashboardSkeleton = () => (
 
 const Dashboard = () => {
   const currentUser = useSelector(selectUser);
-  const { data, isLoading, isError, error, refetch } =
-    useDashboardOverview();
+  const { data, isLoading, isError, error, refetch } = useDashboardOverview();
 
   const overview = data?.data;
 
@@ -79,16 +78,17 @@ const Dashboard = () => {
   const role = currentUser?.role?.toLowerCase();
 
   const isTrainerData = Boolean(
-    role === "trainer" && overview && "trainerProfile" in (overview as any)
+    role === "trainer" && overview && "trainerProfile" in overview,
   );
   const isMemberData = Boolean(
-    role === "member" && overview && "memberProfile" in (overview as any)
+    role === "member" && overview && "memberProfile" in overview,
   );
   const isAdminData = Boolean(
     role === "admin" &&
-      overview &&
-      "kpis" in (overview as any) &&
-      "totalMembers" in ((overview as any).kpis || {})
+    overview &&
+    "kpis" in overview &&
+    overview.kpis &&
+    "totalMembers" in overview.kpis,
   );
 
   const isDataReady = isTrainerData || isMemberData || isAdminData;
@@ -120,7 +120,8 @@ const Dashboard = () => {
               Failed to load dashboard overview
             </h3>
             <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 max-w-md">
-              {error?.message || "An error occurred while communicating with the server."}
+              {error?.message ||
+                "An error occurred while communicating with the server."}
             </p>
           </div>
           <button
@@ -157,7 +158,10 @@ const Dashboard = () => {
           </section>
 
           {/* Section 2: Primary Visualizations (Attendance Trend & 6-Month Financials) */}
-          <section aria-label="Primary Trends and Financials" className="w-full">
+          <section
+            aria-label="Primary Trends and Financials"
+            className="w-full"
+          >
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
               <Container
                 variant="secondary"
@@ -213,7 +217,12 @@ const Dashboard = () => {
             </div>
           </section>
 
-          {/* Section 4: Operational Feeds (Check-Ins, Events & Birthdays, Inquiries) */}
+          {/* Section 4: Quick Action Operations Bar */}
+          <section aria-label="Quick Actions" className="w-full">
+            <QuickActionsWidget />
+          </section>
+
+          {/* Section 5: Operational Feeds (Check-Ins, Events & Birthdays, Inquiries) */}
           <section aria-label="Operational Feeds" className="w-full">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 w-full">
               <RecentCheckInsWidget
@@ -238,7 +247,7 @@ const Dashboard = () => {
             </div>
           </section>
 
-          {/* Section 5: Demographics & Catalog Blueprints */}
+          {/* Section 6: Demographics & Catalog Blueprints */}
           <section
             aria-label="Demographics and Program Blueprint Catalog"
             className="w-full"
@@ -251,11 +260,6 @@ const Dashboard = () => {
                 (overview as unknown as DashboardOverviewData).plansOverview
               }
             />
-          </section>
-
-          {/* Section 6: Quick Action Operations Bar */}
-          <section aria-label="Quick Actions" className="w-full">
-            <QuickActionsWidget />
           </section>
         </div>
       )}

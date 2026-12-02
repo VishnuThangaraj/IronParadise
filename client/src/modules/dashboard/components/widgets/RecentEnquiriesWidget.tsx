@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { LuMessageSquare, LuArrowRight, LuMail, LuCheck, LuClock } from "react-icons/lu";
+import { LuCheck, LuClock } from "react-icons/lu";
 import Container from "@/shared/components/ui/containers/Container";
 import type { DashboardEnquiry } from "../../types/dashboard.types";
 
@@ -31,26 +31,15 @@ export const RecentEnquiriesWidget = ({
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-slate-800">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-600 dark:bg-cyan-500/20 dark:text-cyan-400 border border-cyan-500/20">
-            <LuMessageSquare className="w-4 h-4" />
-          </div>
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
               Inbound Leads & Enquiries
             </h3>
             <p className="text-[11px] text-slate-400 dark:text-slate-500">
-              Questions & feedback from prospective and existing members
+              Questions & feedback from prospective and members
             </p>
           </div>
         </div>
-
-        <button
-          onClick={() => navigate("/enquiry")}
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors cursor-pointer group"
-        >
-          <span>All Enquiries</span>
-          <LuArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-        </button>
       </div>
 
       {/* Enquiries list */}
@@ -60,32 +49,27 @@ export const RecentEnquiriesWidget = ({
             No inquiries received yet
           </div>
         ) : (
-          enquiries.slice(0, 5).map((enq) => (
+          enquiries.slice(0, 4).map((enq) => (
             <div
               key={enq.enquiryId}
               onClick={() => navigate("/enquiry")}
               className="py-2.5 flex items-center justify-between gap-3 px-2 rounded-xl hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors cursor-pointer group"
             >
-              <div className="min-w-0">
+              <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                     {enq.fullName}
                   </p>
-                  <span className="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded-sm bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                  <span className="shrink-0 text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-sm bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
                     {enq.role}
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium truncate mt-0.5">
                   {enq.subject}
                 </p>
-                <div className="flex items-center gap-2 text-[10.5px] text-slate-400 dark:text-slate-500 mt-0.5">
-                  <span className="flex items-center gap-1">
-                    <LuMail className="w-3 h-3" />
-                    {enq.email}
-                  </span>
-                  <span>•</span>
-                  <span>{formatDate(enq.createdAt)}</span>
-                </div>
+                <p className="text-[10.5px] text-slate-400 dark:text-slate-500 mt-0.5">
+                  {formatDate(enq.createdAt)}
+                </p>
               </div>
 
               <div className="shrink-0 text-right">
@@ -104,17 +88,6 @@ export const RecentEnquiriesWidget = ({
             </div>
           ))
         )}
-      </div>
-
-      {/* Footer link */}
-      <div className="pt-2.5 mt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
-        <span>Lead capture from Contact form</span>
-        <button
-          onClick={() => navigate("/enquiry")}
-          className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
-        >
-          View Messages Inbox
-        </button>
       </div>
     </Container>
   );

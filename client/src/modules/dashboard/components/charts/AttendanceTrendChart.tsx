@@ -97,7 +97,7 @@ export const AttendanceTrendChart = ({
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              14-Day Attendance Trend
+              7-Day Attendance Trend
             </span>
           </div>
           <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
