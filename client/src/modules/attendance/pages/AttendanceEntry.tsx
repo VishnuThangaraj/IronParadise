@@ -66,28 +66,36 @@ const AttendanceEntry = () => {
     queryKey: ["kiosk-search-users", debouncedSearchTerm],
     queryFn: () => searchKioskUsers(debouncedSearchTerm),
     enabled: debouncedSearchTerm.trim().length > 0 && !selectedUser,
-    staleTime: 5000,
+    staleTime: 0,
   });
+
+  const invalidateAttendanceQueries = () => {
+    queryClient.invalidateQueries({ queryKey: ["kiosk-search-users"] });
+    queryClient.invalidateQueries({ queryKey: ["attendance-kpi"] });
+    queryClient.invalidateQueries({ queryKey: ["attendance-monthly"] });
+  };
 
   // TanStack Mutation for Check-In
   const checkInMutation = useMutation({
     mutationFn: (userId: string) =>
       checkInUser({ userId, entryMethod: "kiosk" }),
     onSuccess: (data: AttendanceRecord) => {
-      queryClient.invalidateQueries({ queryKey: ["kiosk-search-users"] });
-      if (selectedUser) {
-        setSelectedUser({
-          ...selectedUser,
-          isCheckedIn: true,
-          todayAttendance: {
-            attendanceId: data.attendanceId,
-            checkIn: data.checkIn,
-            checkOut: null,
-            status: data.status,
-            durationMinutes: 0,
-          },
-        });
-      }
+      invalidateAttendanceQueries();
+      setSelectedUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              isCheckedIn: true,
+              todayAttendance: {
+                attendanceId: data.attendanceId,
+                checkIn: data.checkIn,
+                checkOut: null,
+                status: data.status,
+                durationMinutes: 0,
+              },
+            }
+          : null,
+      );
       setCheckoutSummary(null);
       const timeStr = formatTime(data.checkIn);
       setCheckinMessage(`Checked in at ${timeStr}`);
@@ -115,21 +123,23 @@ const AttendanceEntry = () => {
     mutationFn: (userId: string) =>
       checkOutUser({ userId, entryMethod: "kiosk" }),
     onSuccess: (data: AttendanceRecord) => {
-      queryClient.invalidateQueries({ queryKey: ["kiosk-search-users"] });
+      invalidateAttendanceQueries();
       const duration = data.durationMinutes || 0;
-      if (selectedUser) {
-        setSelectedUser({
-          ...selectedUser,
-          isCheckedIn: false,
-          todayAttendance: {
-            attendanceId: data.attendanceId,
-            checkIn: data.checkIn,
-            checkOut: data.checkOut,
-            status: data.status,
-            durationMinutes: duration,
-          },
-        });
-      }
+      setSelectedUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              isCheckedIn: false,
+              todayAttendance: {
+                attendanceId: data.attendanceId,
+                checkIn: data.checkIn,
+                checkOut: data.checkOut,
+                status: data.status,
+                durationMinutes: duration,
+              },
+            }
+          : null,
+      );
       setCheckinMessage(null);
       setCheckoutSummary({
         checkInTime: data.checkIn,
@@ -251,9 +261,9 @@ const AttendanceEntry = () => {
         style={{ backgroundImage: `url(${loginBg})` }}
       />
       {/* Light Mode Overlay */}
-      <div className="absolute inset-0 bg-linear-to-b from-slate-300/70 via-slate-400/50 to-indigo-300/60 pointer-events-none transition-opacity duration-500 opacity-100 dark:opacity-0" />
+      <div className="absolute inset-0 bg-linear-to-b from-slate-300/70 via-slate-400/50 to-indigo-100/75 pointer-events-none transition-opacity duration-500 opacity-100 dark:opacity-0" />
       {/* Dark Mode Overlay */}
-      <div className="absolute inset-0 bg-linear-to-b from-slate-950/90 via-slate-950/85 to-indigo-950/90 pointer-events-none transition-opacity duration-500 opacity-0 dark:opacity-100" />
+      <div className="absolute inset-0 bg-linear-to-b from-slate-950/90 via-slate-950/85 to-indigo-950/80 pointer-events-none transition-opacity duration-500 opacity-0 dark:opacity-100" />
 
       {/* Theme Toggle Button */}
       <div className="flex flex-col absolute top-6 left-6 z-20 gap-2">
@@ -270,7 +280,7 @@ const AttendanceEntry = () => {
       {/* Navigation Switch */}
       <div className="flex flex-col absolute top-6 right-6 z-20 gap-2">
         <HeaderButton
-          variant="blue"
+          variant="sky"
           ariaLabel="back to login"
           icon={<FiArrowLeft />}
           onClick={() => navigate("/authenticate")}
@@ -305,7 +315,7 @@ const AttendanceEntry = () => {
             <h1 className="text-xl md:text-2xl font-bold tracking-widest text-slate-900 dark:text-white uppercase drop-shadow-sm">
               ATTENDANCE KIOSK
             </h1>
-            <p className="text-xs md:text-sm font-semibold tracking-[0.25em] text-indigo-600 dark:text-slate-400 uppercase">
+            <p className="text-xs md:text-sm font-semibold tracking-[0.25em] text-indigo-600 dark:text-indigo-200 uppercase">
               IRON PARADISE GYM
             </p>
           </div>
@@ -397,12 +407,12 @@ const AttendanceEntry = () => {
 
                 {/* Live Session Active Indicator (if checked in) */}
                 {selectedUser.isCheckedIn && !checkoutSummary && (
-                  <div className="rounded-xl p-3 bg-indigo-500/10 border border-indigo-500/25 text-indigo-600 dark:text-indigo-300 flex items-center justify-between text-xs font-medium">
+                  <div className="rounded-xl p-3 bg-indigo-50/90 dark:bg-indigo-500/20 border border-indigo-200/80 dark:border-indigo-400/35 text-indigo-700 dark:text-indigo-100 flex items-center justify-between text-xs font-medium">
                     <div className="flex items-center gap-2">
-                      <FiClock className="w-4 h-4 text-indigo-500 shrink-0" />
+                      <FiClock className="w-4 h-4 text-indigo-600 dark:text-indigo-200 shrink-0" />
                       <span>
                         Active session since{" "}
-                        <strong className="text-slate-900 dark:text-white">
+                        <strong className="text-slate-900 dark:text-indigo-100">
                           {formatTime(
                             selectedUser.todayAttendance?.checkIn ||
                               new Date().toISOString(),
@@ -410,24 +420,9 @@ const AttendanceEntry = () => {
                         </strong>
                       </span>
                     </div>
-                    <span className="text-[11px] font-mono text-indigo-500 dark:text-indigo-400 bg-indigo-500/20 px-2 py-0.5 rounded-md font-semibold">
+                    <span className="text-[11px] font-mono bg-indigo-600 text-white dark:bg-indigo-500/25 dark:text-indigo-200 border border-indigo-700/20 dark:border-indigo-400/35 px-2 py-0.5 rounded-md font-semibold">
                       IN GYM
                     </span>
-                  </div>
-                )}
-
-                {/* Check-In Success Message */}
-                {checkinMessage && (
-                  <div className="rounded-xl p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 flex items-center gap-2 animate-in fade-in duration-200">
-                    <FiCheckCircle className="w-5 h-5 text-emerald-500 shrink-0" />
-                    <div className="text-xs">
-                      <span className="font-bold text-slate-900 dark:text-white">
-                        Welcome to Iron Paradise!
-                      </span>{" "}
-                      <span className="text-slate-600 dark:text-slate-300">
-                        {checkinMessage}
-                      </span>
-                    </div>
                   </div>
                 )}
 
@@ -489,64 +484,52 @@ const AttendanceEntry = () => {
                 {/* Action Buttons: CHECK IN & CHECK OUT */}
                 <div className="space-y-3 pt-1">
                   {/* CHECK IN button */}
-                  <Button
-                    variant={
-                      !selectedUser.isCheckedIn ? "green-dark" : "secondary"
-                    }
-                    size="lg"
-                    type="button"
-                    loading={checkInMutation.isPending}
-                    disabled={
-                      selectedUser.isCheckedIn ||
-                      checkInMutation.isPending ||
-                      checkOutMutation.isPending
-                    }
-                    onClick={handleCheckIn}
-                    className={`w-full py-3.5 px-4 rounded-xl flex items-center justify-center gap-2.5 font-bold tracking-wider uppercase text-sm md:text-base transition-all ${
-                      !selectedUser.isCheckedIn
-                        ? "shadow-md shadow-emerald-600/25 dark:shadow-lg dark:shadow-emerald-600/40 cursor-pointer active:scale-[0.99]"
-                        : "opacity-40 cursor-not-allowed border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-900/40"
-                    }`}
-                  >
-                    {checkInMutation.isPending ? (
-                      "Checking In..."
-                    ) : (
-                      <>
-                        <FiLogIn className="w-5 h-5 shrink-0" />
-                        <span>CHECK IN</span>
-                      </>
-                    )}
-                  </Button>
+                  {!selectedUser.isCheckedIn && (
+                    <Button
+                      variant="green-dark"
+                      size="lg"
+                      type="button"
+                      loading={checkInMutation.isPending}
+                      disabled={
+                        checkInMutation.isPending || checkOutMutation.isPending
+                      }
+                      onClick={handleCheckIn}
+                      className="w-full py-3.5 px-4 rounded-xl flex items-center justify-center gap-2.5 font-bold tracking-wider uppercase text-sm md:text-base transition-all shadow-md shadow-emerald-600/25 dark:shadow-lg dark:shadow-emerald-600/40 cursor-pointer active:scale-[0.99]"
+                    >
+                      {checkInMutation.isPending ? (
+                        "Checking In..."
+                      ) : (
+                        <>
+                          <FiLogIn className="w-5 h-5 shrink-0" />
+                          <span>CHECK IN</span>
+                        </>
+                      )}
+                    </Button>
+                  )}
 
                   {/* CHECK OUT button */}
-                  <Button
-                    variant={
-                      selectedUser.isCheckedIn ? "red-dark" : "secondary"
-                    }
-                    size="lg"
-                    type="button"
-                    loading={checkOutMutation.isPending}
-                    disabled={
-                      !selectedUser.isCheckedIn ||
-                      checkInMutation.isPending ||
-                      checkOutMutation.isPending
-                    }
-                    onClick={handleCheckOut}
-                    className={`w-full py-3.5 px-4 rounded-xl flex items-center justify-center gap-2.5 font-bold tracking-wider uppercase text-sm md:text-base transition-all ${
-                      selectedUser.isCheckedIn
-                        ? "shadow-md shadow-rose-600/25 dark:shadow-lg dark:shadow-rose-600/40 cursor-pointer active:scale-[0.99]"
-                        : "opacity-40 cursor-not-allowed border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-900/40"
-                    }`}
-                  >
-                    {checkOutMutation.isPending ? (
-                      "Checking Out..."
-                    ) : (
-                      <>
-                        <FiLogOut className="w-5 h-5 shrink-0" />
-                        <span>CHECK OUT</span>
-                      </>
-                    )}
-                  </Button>
+                  {selectedUser.isCheckedIn && (
+                    <Button
+                      variant="red-dark"
+                      size="lg"
+                      type="button"
+                      loading={checkOutMutation.isPending}
+                      disabled={
+                        checkInMutation.isPending || checkOutMutation.isPending
+                      }
+                      onClick={handleCheckOut}
+                      className="w-full py-3.5 px-4 rounded-xl flex items-center justify-center gap-2.5 font-bold tracking-wider uppercase text-sm md:text-base transition-all shadow-md shadow-rose-600/25 dark:shadow-lg dark:shadow-rose-600/40 cursor-pointer active:scale-[0.99]"
+                    >
+                      {checkOutMutation.isPending ? (
+                        "Checking Out..."
+                      ) : (
+                        <>
+                          <FiLogOut className="w-5 h-5 shrink-0" />
+                          <span>CHECK OUT</span>
+                        </>
+                      )}
+                    </Button>
+                  )}
                 </div>
               </div>
             ) : (
@@ -596,7 +579,7 @@ const AttendanceEntry = () => {
                           onClick={() => handleSelectUser(user)}
                           role="button"
                           tabIndex={0}
-                          className="py-3 px-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors flex items-center justify-between gap-3 cursor-pointer group"
+                          className="py-3 px-3 rounded-xl border border-transparent hover:bg-indigo-50/90 hover:border-indigo-200/80 dark:hover:bg-indigo-500/20 dark:hover:border-indigo-400/35 transition-colors flex items-center justify-between gap-3 cursor-pointer group"
                         >
                           {/* Left: Avatar & Info */}
                           <div className="flex items-center gap-3 min-w-0">
@@ -612,7 +595,7 @@ const AttendanceEntry = () => {
                               </div>
                             )}
                             <div className="min-w-0">
-                              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-indigo-700 dark:group-hover:text-indigo-100 transition-colors">
                                 {user.fullName}
                               </p>
                               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate">

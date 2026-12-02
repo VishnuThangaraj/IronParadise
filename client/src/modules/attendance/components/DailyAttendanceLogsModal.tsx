@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { Modal } from "@mui/material";
 import {
   LuCalendar,
-  LuX,
   LuClock,
   LuArrowRight,
   LuTimer,
@@ -150,13 +149,10 @@ const DailyAttendanceLogsModal = ({
         },
       }}
     >
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-xl max-h-[85vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-2xl outline-none text-slate-800 dark:text-slate-100 transition-colors duration-200 overflow-hidden">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95%] max-w-2xl max-h-[85vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-2xl outline-none text-slate-800 dark:text-slate-100 transition-colors duration-200 overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between p-5 sm:p-6 pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100 dark:border-indigo-900/40 shadow-xs shrink-0">
-              <LuCalendar className="w-5 h-5" />
-            </div>
 
             <div className="min-w-0">
               <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 truncate">
@@ -169,14 +165,6 @@ const DailyAttendanceLogsModal = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            aria-label="Close modal"
-          >
-            <LuX className="w-5 h-5" />
-          </button>
         </div>
 
         {/* Filter Tabs */}
@@ -186,16 +174,16 @@ const DailyAttendanceLogsModal = ({
             onClick={() => setActiveTab("all")}
             className={`flex items-center gap-2 pb-3 transition-colors font-semibold cursor-pointer border-b-2 ${
               activeTab === "all"
-                ? "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                ? "border-indigo-600 text-indigo-700 dark:border-indigo-400 dark:text-indigo-100"
+                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
             }`}
           >
             <span>All Users</span>
             <span
               className={`text-xs px-2 py-0.5 rounded-full font-bold ${
                 activeTab === "all"
-                  ? "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                  ? "bg-indigo-50/90 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-500/25 dark:text-indigo-200 dark:border-indigo-400/35"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
               }`}
             >
               {allCount}
@@ -207,16 +195,16 @@ const DailyAttendanceLogsModal = ({
             onClick={() => setActiveTab("member")}
             className={`flex items-center gap-2 pb-3 transition-colors font-semibold cursor-pointer border-b-2 ${
               activeTab === "member"
-                ? "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                ? "border-indigo-600 text-indigo-700 dark:border-indigo-400 dark:text-indigo-100"
+                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
             }`}
           >
             <span>Members</span>
             <span
               className={`text-xs px-2 py-0.5 rounded-full font-bold ${
                 activeTab === "member"
-                  ? "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                  ? "bg-indigo-50/90 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-500/25 dark:text-indigo-200 dark:border-indigo-400/35"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
               }`}
             >
               {memberCount}
@@ -228,16 +216,16 @@ const DailyAttendanceLogsModal = ({
             onClick={() => setActiveTab("trainer")}
             className={`flex items-center gap-2 pb-3 transition-colors font-semibold cursor-pointer border-b-2 ${
               activeTab === "trainer"
-                ? "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                ? "border-indigo-600 text-indigo-700 dark:border-indigo-400 dark:text-indigo-100"
+                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
             }`}
           >
             <span>Trainers</span>
             <span
               className={`text-xs px-2 py-0.5 rounded-full font-bold ${
                 activeTab === "trainer"
-                  ? "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                  ? "bg-indigo-50/90 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-500/25 dark:text-indigo-200 dark:border-indigo-400/35"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
               }`}
             >
               {trainerCount}
@@ -246,7 +234,7 @@ const DailyAttendanceLogsModal = ({
         </div>
 
         {/* Scrollable List of Logs */}
-        <div className="p-5 sm:p-6 space-y-3.5 overflow-y-auto flex-1">
+        <div className="p-5 sm:p-6 space-y-3.5 overflow-y-auto no-scrollbar flex-1">
           {filteredUsers.length === 0 ? (
             <div className="py-12 flex flex-col items-center justify-center text-center gap-2 text-slate-400 dark:text-slate-500">
               <LuCalendar className="w-10 h-10 stroke-1" />
@@ -258,7 +246,7 @@ const DailyAttendanceLogsModal = ({
             filteredUsers.map((user) => (
               <div
                 key={user.userId}
-                className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
+                className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-4 sm:p-5 flex flex-col sm:grid sm:grid-cols-[minmax(0,1fr)_13.5rem_5.5rem] sm:items-center gap-4 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
               >
                 {/* Left: Avatar & Info */}
                 <div className="flex items-center gap-3.5 min-w-0">
@@ -323,8 +311,8 @@ const DailyAttendanceLogsModal = ({
                   <span className="text-[10px] font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
                     TOTAL
                   </span>
-                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900/40 text-xs font-bold font-mono">
-                    <LuTimer className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-50/90 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-100 border border-indigo-200/80 dark:border-indigo-400/35 text-xs font-bold font-mono">
+                    <LuTimer className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-200 shrink-0" />
                     <span>{user.totalDurationMinutes}m</span>
                   </div>
                 </div>

@@ -11,7 +11,7 @@ const Attendance = () => {
         <div>
           <PageHeader
             title="Attendance Console"
-            description="Scan cards, register entries/exits, and track live occupancy in real-time."
+            description="Scan cards, register entries / exits, and track live occupancy in real-time."
           />
         </div>
       </div>

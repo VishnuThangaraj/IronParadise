@@ -73,11 +73,11 @@ const SearchModal = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -16 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="relative w-full max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl shadow-black/25 dark:shadow-black/60 overflow-hidden flex flex-col max-h-[32rem]"
+            className="relative w-full max-w-xl bg-white dark:bg-slate-900 border border-indigo-200/70 dark:border-indigo-500/25 rounded-2xl shadow-2xl shadow-indigo-950/15 dark:shadow-black/60 overflow-hidden flex flex-col max-h-[32rem]"
           >
             {/* Input Header */}
-            <div className="flex items-center gap-3 px-4 border-b border-slate-200/80 dark:border-slate-800 h-14 bg-slate-50/80 dark:bg-slate-950/50 shrink-0">
-              <LuSearch className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" />
+            <div className="flex items-center gap-3 px-4 border-b border-indigo-100 dark:border-indigo-500/20 h-14 bg-indigo-50/40 dark:bg-indigo-950/30 shrink-0">
+              <LuSearch className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
               <input
                 ref={searchInputRef}
                 autoFocus
@@ -142,7 +142,7 @@ const SearchModal = ({
                         onMouseEnter={() => setFocusedSearchIndex(index)}
                         className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition-all duration-150 ${
                           isFocused
-                            ? "bg-slate-900 dark:bg-white/15 text-white border-slate-900 dark:border-white/20 shadow-md shadow-slate-900/15 dark:shadow-black/30"
+                            ? "bg-indigo-50/90 text-indigo-700 border-indigo-300/80 dark:bg-indigo-500/20 dark:text-indigo-100 dark:border-indigo-400/35 shadow-sm"
                             : "border-transparent hover:bg-slate-100 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300"
                         }`}
                       >
@@ -150,7 +150,7 @@ const SearchModal = ({
                           <div
                             className={`shrink-0 flex items-center justify-center w-8 h-8 rounded-lg transition-colors ${
                               isFocused
-                                ? "bg-white/15 text-white"
+                                ? "bg-indigo-100 text-indigo-600 dark:bg-indigo-500/25 dark:text-indigo-200"
                                 : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
                             }`}
                           >
@@ -166,7 +166,7 @@ const SearchModal = ({
                             <span
                               className={`text-xs font-bold truncate leading-normal ${
                                 isFocused
-                                  ? "text-white"
+                                  ? "text-indigo-700 dark:text-indigo-100"
                                   : "text-slate-900 dark:text-slate-100"
                               }`}
                             >
@@ -175,7 +175,7 @@ const SearchModal = ({
                             <span
                               className={`text-[10.5px] truncate leading-none mt-1 ${
                                 isFocused
-                                  ? "text-slate-300"
+                                  ? "text-indigo-600/80 dark:text-indigo-200/80"
                                   : "text-slate-500 dark:text-slate-400"
                               }`}
                             >
@@ -188,14 +188,14 @@ const SearchModal = ({
                           <span
                             className={`text-[9.5px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider ${
                               isFocused
-                                ? "bg-white/15 text-white"
+                                ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/25 dark:text-indigo-200"
                                 : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
                             }`}
                           >
                             {item.category}
                           </span>
                           {isFocused && (
-                            <LuCornerDownLeft className="w-3.5 h-3.5 text-slate-300" />
+                            <LuCornerDownLeft className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-200" />
                           )}
                         </div>
                       </div>
@@ -206,23 +206,23 @@ const SearchModal = ({
             </div>
 
             {/* Footer Instructions */}
-            <div className="h-10 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between px-4 text-[10px] font-semibold text-slate-500 dark:text-slate-400 tracking-wide select-none shrink-0">
+            <div className="h-10 bg-indigo-50/40 dark:bg-indigo-950/30 border-t border-indigo-100 dark:border-indigo-500/20 flex items-center justify-between px-4 text-[10px] font-semibold text-slate-500 dark:text-slate-400 tracking-wide select-none shrink-0">
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs font-mono font-bold text-slate-600 dark:text-slate-300">
+                  <kbd className="px-1.5 py-0.5 rounded-md bg-white dark:bg-indigo-500/20 border border-indigo-200/80 dark:border-indigo-400/35 shadow-xs font-mono font-bold text-indigo-700 dark:text-indigo-200">
                     ↑↓
                   </kbd>{" "}
                   to navigate
                 </span>
                 <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs font-mono font-bold text-slate-600 dark:text-slate-300">
+                  <kbd className="px-1.5 py-0.5 rounded-md bg-white dark:bg-indigo-500/20 border border-indigo-200/80 dark:border-indigo-400/35 shadow-xs font-mono font-bold text-indigo-700 dark:text-indigo-200">
                     Enter
                   </kbd>{" "}
                   to select
                 </span>
               </div>
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs font-mono font-bold text-slate-600 dark:text-slate-300">
+                <kbd className="px-1.5 py-0.5 rounded-md bg-white dark:bg-indigo-500/20 border border-indigo-200/80 dark:border-indigo-400/35 shadow-xs font-mono font-bold text-indigo-700 dark:text-indigo-200">
                   ESC
                 </kbd>{" "}
                 to close

@@ -95,14 +95,14 @@ class DashboardService {
         { $group: { _id: "$gender", count: { $sum: 1 } } },
       ]),
 
-      // 4. Attendance Today
-      AttendanceModel.countDocuments({
+      // 4. Attendance Today (unique users)
+      AttendanceModel.distinct("userId", {
         date: { $gte: startOfToday, $lte: endOfToday },
-      }),
-      AttendanceModel.countDocuments({
+      }).then((ids) => ids.length),
+      AttendanceModel.distinct("userId", {
         date: { $gte: startOfToday, $lte: endOfToday },
         $or: [{ status: "checked_in" }, { checkOut: null }],
-      }),
+      }).then((ids) => ids.length),
       AttendanceModel.findOne().sort({ date: -1 }).select("date").lean(),
 
       // 5. Member Payments Summary

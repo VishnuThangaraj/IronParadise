@@ -44,7 +44,7 @@ const Sidebar = () => {
   return (
     <aside
       className={`flex flex-col h-screen sticky top-0 bg-slate-950/95 dark:bg-slate-900/95 backdrop-blur-2xl border-r border-slate-800/80 dark:border-slate-800 text-slate-300 dark:text-slate-300 transition-[width] duration-300 ease-[cubic-bezier(0.2,0,0,1)] shrink-0 z-50 select-none shadow-2xl shadow-black/50 ${
-        isCollapsed ? "w-[76px]" : "w-[268px]"
+        isCollapsed ? "w-19" : "w-67"
       }`}
     >
       {/* Sidebar Header */}
@@ -61,8 +61,8 @@ const Sidebar = () => {
             <div className="h-px bg-slate-800 dark:bg-slate-800 my-2 mx-3" />
           ) : (
             <div className="px-6 mb-2 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-white dark:bg-white shrink-0" />
-              <p className="text-[10px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-widest">
+              <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
+              <p className="text-[10px] font-bold text-white uppercase tracking-widest">
                 General
               </p>
             </div>
@@ -81,8 +81,8 @@ const Sidebar = () => {
               <div className="h-px bg-slate-800 dark:bg-slate-800 my-2 mx-3" />
             ) : (
               <div className="px-6 mb-2 flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-white dark:bg-white shrink-0" />
-                <p className="text-[10px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-widest">
+                <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
+                <p className="text-[10px] font-bold text-white uppercase tracking-widest">
                   {sectionLabel}
                 </p>
               </div>

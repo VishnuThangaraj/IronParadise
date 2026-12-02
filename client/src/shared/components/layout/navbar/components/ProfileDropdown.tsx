@@ -41,7 +41,7 @@ const ProfileDropdown = ({
           <span className="text-[12.5px] font-bold text-slate-800 dark:text-slate-100 leading-none">
             {user?.fullName}
           </span>
-          <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1 uppercase tracking-wider leading-none">
+          <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 mt-1 uppercase tracking-wider leading-none">
             {user?.role}
           </span>
         </div>

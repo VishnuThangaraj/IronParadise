@@ -41,19 +41,27 @@ export const useAttendanceMonthly = (startDate: string, endDate: string) => {
 
   const dayAttendanceMap = useMemo(() => {
     const map: Record<string, DayAttendanceSummary> = {};
+    const seenUsersByDay: Record<string, Set<string>> = {};
 
     for (const record of records) {
       const key = formatLocalDateKey(record.date || record.checkIn);
       if (!key) continue;
       if (!map[key]) {
         map[key] = { total: 0, members: 0, trainers: 0, records: [] };
+        seenUsersByDay[key] = new Set<string>();
       }
-      map[key].total += 1;
-      if (record.role === "trainer") {
-        map[key].trainers += 1;
-      } else {
-        map[key].members += 1;
+
+      const uniqueUserKey = record.userId || record.attendanceId;
+      if (!seenUsersByDay[key].has(uniqueUserKey)) {
+        seenUsersByDay[key].add(uniqueUserKey);
+        map[key].total += 1;
+        if (record.role === "trainer") {
+          map[key].trainers += 1;
+        } else {
+          map[key].members += 1;
+        }
       }
+
       map[key].records.push(record);
     }
     return map;

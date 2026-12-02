@@ -5,7 +5,7 @@ import {
   IoGlobeOutline,
 } from "react-icons/io5";
 
-import { developerEmail } from "@/config/appConfig";
+import { developerEmail, resumeURL } from "@/config/appConfig";
 
 export const devDescription =
   "Passionate developer and analyst specializing in extracting insights from data, designing FastAPI & React backends, and building interactive, high-performance admin portals.";
@@ -27,7 +27,7 @@ export const getInTouch = [
   {
     title: "Curriculum Vitae",
     description: `Download Resume (PDF)`,
-    url: "#",
+    url: resumeURL,
     icon: IoDocumentTextOutline,
     color: "emerald",
   },

@@ -73,16 +73,16 @@ export const UpcomingEventsWidget = ({
             onClick={() => setActiveTab("events")}
             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
               activeTab === "events"
-                ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs ring-1 ring-slate-200/80 dark:ring-slate-700/80"
+                ? "bg-indigo-50/90 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-100 shadow-xs ring-1 ring-indigo-300/80 dark:ring-indigo-400/35"
                 : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
             }`}
           >
             <LuCalendar className="w-3.5 h-3.5 shrink-0" />
             <span>Events</span>
             <span
-              className={`px-1.5 py-0.25 rounded-full text-[10px] font-bold ${
+              className={`px-1.5 py-px rounded-full text-[10px] font-bold ${
                 activeTab === "events"
-                  ? "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"
+                  ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/25 dark:text-indigo-200"
                   : "bg-slate-200/70 text-slate-600 dark:bg-slate-700/70 dark:text-slate-300"
               }`}
             >
@@ -100,7 +100,7 @@ export const UpcomingEventsWidget = ({
             <LuCake className="w-3.5 h-3.5 shrink-0" />
             <span>Birthdays</span>
             <span
-              className={`px-1.5 py-0.25 rounded-full text-[10px] font-bold ${
+              className={`px-1.5 py-px rounded-full text-[10px] font-bold ${
                 activeTab === "birthdays"
                   ? "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300"
                   : "bg-slate-200/70 text-slate-600 dark:bg-slate-700/70 dark:text-slate-300"
@@ -113,7 +113,7 @@ export const UpcomingEventsWidget = ({
 
         <button
           onClick={() => navigate("/events")}
-          className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-colors cursor-pointer group whitespace-nowrap"
+          className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-indigo-600 dark:text-indigo-200 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 transition-colors cursor-pointer group whitespace-nowrap"
         >
           <span>Calendar</span>
           <LuArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -126,7 +126,7 @@ export const UpcomingEventsWidget = ({
           <div className="divide-y divide-slate-100 dark:divide-slate-800/60">
             {events.length === 0 ? (
               <div className="py-10 flex flex-col items-center justify-center text-center gap-2">
-                <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-500 dark:text-blue-400 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-200 flex items-center justify-center">
                   <LuCalendar className="w-5 h-5" />
                 </div>
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -141,22 +141,22 @@ export const UpcomingEventsWidget = ({
                   <div
                     key={ev.eventId}
                     onClick={() => navigate("/events")}
-                    className="py-2.5 -mx-2 px-2 flex items-center justify-between gap-3 group hover:bg-slate-50/80 dark:hover:bg-slate-800/40 rounded-xl transition-colors cursor-pointer"
+                    className="py-2.5 -mx-2 px-2 flex items-center justify-between gap-3 group hover:bg-indigo-50/70 dark:hover:bg-indigo-500/15 rounded-xl transition-colors cursor-pointer"
                   >
                     {/* Date Badge & Title */}
                     <div className="flex items-center gap-3 flex-1 min-w-0">
                       <div
                         className={`w-10 h-10 rounded-xl border flex flex-col items-center justify-center shrink-0 shadow-xs ${
                           todayEvent
-                            ? "bg-blue-600 border-blue-600 text-white"
-                            : "bg-blue-50 dark:bg-blue-950/60 border-blue-200/80 dark:border-blue-800/60"
+                            ? "bg-indigo-600 border-indigo-600 text-white"
+                            : "bg-indigo-50 dark:bg-indigo-500/20 border-indigo-200/80 dark:border-indigo-400/35"
                         }`}
                       >
                         <span
                           className={`text-[9px] uppercase font-bold tracking-wider leading-none ${
                             todayEvent
-                              ? "text-blue-100"
-                              : "text-blue-600 dark:text-blue-400"
+                              ? "text-indigo-100"
+                              : "text-indigo-600 dark:text-indigo-200"
                           }`}
                         >
                           {month}
@@ -173,14 +173,14 @@ export const UpcomingEventsWidget = ({
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                        <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate group-hover:text-indigo-700 dark:group-hover:text-indigo-100 transition-colors">
                           {ev.title}
                         </p>
                         <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                          <LuClock className="w-3 h-3 text-blue-400 shrink-0" />
+                          <LuClock className="w-3 h-3 text-indigo-500 dark:text-indigo-300 shrink-0" />
                           <span className="truncate">{ev.time}</span>
                           {todayEvent && (
-                            <span className="px-1.5 py-0.25 rounded-sm text-[9px] font-bold uppercase bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">
+                            <span className="px-1.5 py-px rounded-sm text-[9px] font-bold uppercase bg-indigo-100 text-indigo-700 dark:bg-indigo-500/25 dark:text-indigo-200">
                               Today
                             </span>
                           )}

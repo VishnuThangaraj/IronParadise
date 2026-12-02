@@ -1,7 +1,8 @@
-import { useState } from "react";
-import { motion } from "motion/react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "motion/react";
 import { FaAngleRight } from "react-icons/fa6";
-import { Modal, Divider } from "@mui/material";
+import { Divider } from "@mui/material";
 
 import { developerName } from "@/config/appConfig";
 import {
@@ -21,20 +22,36 @@ interface DeveloperCardProps {
 const DeveloperCard = ({ open, onClose }: DeveloperCardProps) => {
   const [imgError, setImgError] = useState(false);
 
-  return (
-    <Modal
-      open={Boolean(open)}
-      onClose={typeof onClose === "function" ? onClose : undefined}
-      slotProps={{
-        backdrop: {
-          sx: {
-            backdropFilter: "blur(3px)",
-            backgroundColor: "rgba(0, 0, 0, 0.4)",
-          },
-        },
-      }}
-    >
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-105 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-2xl outline-none overflow-hidden border border-gray-100 dark:border-slate-800">
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="developer-card-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          onClick={onClose}
+          className="fixed inset-0 z-1300 flex items-center justify-center p-4 bg-black/45 backdrop-blur-[3px]"
+        >
+          <motion.div
+            key="developer-card-panel"
+            initial={{ opacity: 0, scale: 0.94, y: 14 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: 14 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-105 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-2xl outline-none overflow-hidden border border-gray-100 dark:border-slate-800"
+          >
         {/* Banner */}
         <div className="bg-linear-to-r from-slate-900 via-indigo-950 to-slate-900 h-24 relative overflow-hidden flex items-start justify-between p-4 px-6">
           <div
@@ -166,8 +183,11 @@ const DeveloperCard = ({ open, onClose }: DeveloperCardProps) => {
             );
           })}
         </div>
-      </div>
-    </Modal>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body
   );
 };
 

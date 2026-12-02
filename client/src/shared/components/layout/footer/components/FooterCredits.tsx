@@ -13,11 +13,11 @@ const FooterCredits = () => {
       <motion.span
         whileHover={{ scale: 1.03 }}
         whileTap={{ scale: 0.98 }}
-        className="font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 cursor-pointer transition-colors duration-200 relative group inline-block whitespace-nowrap"
+        className="font-semibold text-indigo-700 hover:text-indigo-800 dark:text-indigo-200 dark:hover:text-indigo-100 cursor-pointer transition-colors duration-200 relative group inline-block whitespace-nowrap"
         onClick={() => setOpen(true)}
       >
         {developerName}
-        <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-indigo-600 dark:bg-indigo-400 transition-all duration-300 group-hover:w-full"></span>
+        <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-indigo-700 dark:bg-indigo-400 transition-all duration-300 group-hover:w-full"></span>
       </motion.span>
       <DeveloperCard open={open} onClose={() => setOpen(false)} />
     </div>

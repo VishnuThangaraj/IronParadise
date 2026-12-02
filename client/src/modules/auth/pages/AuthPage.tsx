@@ -72,9 +72,9 @@ const AuthPage = () => {
         style={{ backgroundImage: `url(${loginBg})` }}
       />
       {/* Light Mode Overlay */}
-      <div className="absolute inset-0 bg-linear-to-b from-slate-300/70 via-slate-400/50 to-indigo-300/60 pointer-events-none transition-opacity duration-500 opacity-100 dark:opacity-0" />
+      <div className="absolute inset-0 bg-linear-to-b from-slate-300/70 via-slate-400/50 to-indigo-100/75 pointer-events-none transition-opacity duration-500 opacity-100 dark:opacity-0" />
       {/* Dark Mode Overlay */}
-      <div className="absolute inset-0 bg-linear-to-b from-slate-950/90 via-slate-950/85 to-indigo-950/90 pointer-events-none transition-opacity duration-500 opacity-0 dark:opacity-100" />
+      <div className="absolute inset-0 bg-linear-to-b from-slate-950/90 via-slate-950/85 to-indigo-950/80 pointer-events-none transition-opacity duration-500 opacity-0 dark:opacity-100" />
       {/* Theme Toggle */}
       <div className="flex flex-col absolute top-6 left-6 z-20 gap-2">
         <HeaderButton

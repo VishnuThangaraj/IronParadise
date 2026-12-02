@@ -10,6 +10,7 @@ export type ButtonVariant =
   | "transparent"
   | "transparent-pure"
   | "blue"
+  | "sky"
   | "green"
   | "green-dark"
   | "dark-green"
@@ -77,6 +78,9 @@ const redDarkStyles =
 const blackStyles =
   "font-bold text-white dark:text-slate-900 bg-slate-900 dark:bg-slate-200 hover:bg-slate-800 dark:hover:bg-slate-300 shadow-md shadow-slate-900/20 dark:shadow-lg dark:shadow-white/10";
 
+const skyStyles =
+  "font-bold bg-indigo-50/90 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-100 border border-indigo-300/80 dark:border-indigo-400/35 hover:bg-indigo-100/90 dark:hover:bg-indigo-500/25 backdrop-blur-md shadow-sm";
+
 const emptyStyles = "";
 
 const variantStylesMap: Record<ButtonVariant, string> = {
@@ -89,6 +93,7 @@ const variantStylesMap: Record<ButtonVariant, string> = {
   transparent: transparentStyles,
   "transparent-pure": transparentPureStyles,
   blue: blueStyles,
+  sky: skyStyles,
   green: greenStyles,
   "green-dark": greenDarkStyles,
   "dark-green": greenDarkStyles,

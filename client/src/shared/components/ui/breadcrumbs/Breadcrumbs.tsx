@@ -36,7 +36,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
         <li className="inline-flex items-center">
           {isAtDashboard ? (
             <span
-              className="inline-flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200"
+              className="inline-flex items-center gap-1 font-semibold text-indigo-700 dark:text-indigo-300"
               aria-current="page"
             >
               {showHomeIcon && <LuHouse size={13} className="shrink-0" />}
@@ -45,7 +45,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
           ) : (
             <Link
               to="/dashboard"
-              className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-slate-900 dark:focus-visible:ring-white rounded"
+              className="inline-flex items-center gap-1 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-indigo-700 dark:focus-visible:ring-indigo-300 rounded"
               title="Return to Dashboard"
             >
               {showHomeIcon && <LuHouse size={13} className="shrink-0" />}
@@ -71,7 +71,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
                   <span
                     className={
                       isLast || item.isCurrent
-                        ? "font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[220px] sm:max-w-[320px]"
+                        ? "font-semibold text-indigo-700 dark:text-indigo-300 truncate max-w-[220px] sm:max-w-[320px]"
                         : "text-slate-500 dark:text-slate-400"
                     }
                     {...(isLast || item.isCurrent ? { "aria-current": "page" } : {})}
@@ -81,7 +81,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
                 ) : (
                   <Link
                     to={item.path}
-                    className="hover:text-slate-900 dark:hover:text-white transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-slate-900 dark:focus-visible:ring-white rounded truncate max-w-[160px]"
+                    className="hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-indigo-700 dark:focus-visible:ring-indigo-300 rounded truncate max-w-[160px]"
                   >
                     {item.label}
                   </Link>

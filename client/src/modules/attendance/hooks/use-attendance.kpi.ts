@@ -54,18 +54,12 @@ export const useAttendanceKPI = (options: UseAttendanceKPIOptions = {}) => {
   const trainersToday = stats?.trainersToday ?? 0;
   const avgDurationMinutes = stats?.avgDurationMinutes ?? 0;
 
-  const memberSharePercent =
-    totalToday > 0 ? Math.round((membersToday / totalToday) * 100) : 0;
-
   const kpiData: KPICardProps[] = useMemo(() => {
     return [
       {
         id: "active-now",
         title: "In Gym Now",
         value: isLoading ? "..." : String(activeNow),
-        subtitle: "Live floor occupancy",
-        change: activeNow > 0 ? `${activeNow} active now` : "Floor empty",
-        trend: activeNow > 0 ? "up" : "neutral",
         icon: LuActivity,
         color: "emerald",
       },
@@ -73,12 +67,6 @@ export const useAttendanceKPI = (options: UseAttendanceKPIOptions = {}) => {
         id: "total-today",
         title: "Total Check-Ins",
         value: isLoading ? "..." : String(totalToday),
-        subtitle: "Recorded today",
-        change:
-          totalToday > 0
-            ? `${totalToday} total ${totalToday === 1 ? "entry" : "entries"}`
-            : "No entries yet",
-        trend: totalToday > 0 ? "up" : "neutral",
         icon: LuLogIn,
         color: "blue",
       },
@@ -86,12 +74,6 @@ export const useAttendanceKPI = (options: UseAttendanceKPIOptions = {}) => {
         id: "members-today",
         title: "Members Today",
         value: isLoading ? "..." : String(membersToday),
-        subtitle: "Member check-ins",
-        change:
-          totalToday > 0
-            ? `${memberSharePercent}% of total check-ins`
-            : "No member entries",
-        trend: membersToday > 0 ? "up" : "neutral",
         icon: LuUsers,
         color: "indigo",
       },
@@ -99,9 +81,6 @@ export const useAttendanceKPI = (options: UseAttendanceKPIOptions = {}) => {
         id: "trainers-today",
         title: "Trainers On Duty",
         value: isLoading ? "..." : String(trainersToday),
-        subtitle: "Coaches & fitness staff",
-        change: `${trainersToday} staff present`,
-        trend: trainersToday > 0 ? "up" : "neutral",
         icon: LuDumbbell,
         color: "amber",
       },
@@ -109,12 +88,6 @@ export const useAttendanceKPI = (options: UseAttendanceKPIOptions = {}) => {
         id: "avg-duration",
         title: "Avg. Workout Time",
         value: isLoading ? "..." : formatDuration(avgDurationMinutes),
-        subtitle: "Per completed workout",
-        change:
-          avgDurationMinutes > 0
-            ? `${avgDurationMinutes} mins average`
-            : "No check-outs yet",
-        trend: "neutral",
         icon: LuClock,
         color: "violet",
       },
@@ -124,7 +97,6 @@ export const useAttendanceKPI = (options: UseAttendanceKPIOptions = {}) => {
     activeNow,
     totalToday,
     membersToday,
-    memberSharePercent,
     trainersToday,
     avgDurationMinutes,
   ]);

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  LuActivity,
   LuSearch,
   LuX,
   LuDumbbell,
@@ -60,7 +59,7 @@ const AttendanceConsoleWidget = () => {
     queryKey: ["kiosk-search-users", debouncedSearchTerm],
     queryFn: () => searchKioskUsers(debouncedSearchTerm),
     enabled: debouncedSearchTerm.trim().length > 0 && !selectedUser,
-    staleTime: 5000,
+    staleTime: 0,
   });
 
   const invalidateAttendanceQueries = () => {
@@ -183,7 +182,6 @@ const AttendanceConsoleWidget = () => {
       {/* 1. Header */}
       <div className="space-y-1">
         <div className="flex items-center gap-2">
-          <LuActivity className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
           <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
             Check In / Check Out
           </h2>
@@ -195,14 +193,14 @@ const AttendanceConsoleWidget = () => {
 
       {/* 2. Search Input */}
       <div className="relative">
-        <div className="relative flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition-all">
+        <div className="relative flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border border-white/60 bg-white/40 backdrop-blur-md shadow-sm hover:bg-white/50 focus-within:bg-white/70 focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/20 transition-all duration-300 dark:border-white/10 dark:bg-slate-900/50 dark:hover:bg-slate-900/70 dark:focus-within:bg-slate-900/80 dark:focus-within:border-slate-300 dark:focus-within:ring-slate-300/25">
           <LuSearch className="w-4 h-4 text-slate-400 shrink-0" />
           <input
             type="text"
             value={searchTerm}
             onChange={handleInputChange}
             placeholder="Search member or trainer name..."
-            className="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none font-medium"
+            className="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 outline-none font-medium"
           />
           {searchTerm && (
             <button
@@ -220,7 +218,7 @@ const AttendanceConsoleWidget = () => {
           <div className="absolute top-full left-0 right-0 mt-2 z-30 max-h-60 overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl divide-y divide-slate-100 dark:divide-slate-800/70 p-1">
             {isFetching ? (
               <div className="py-6 flex items-center justify-center gap-2 text-slate-400 text-xs">
-                <LuLoader className="w-4 h-4 animate-spin text-indigo-500" />
+                <LuLoader className="w-4 h-4 animate-spin text-slate-600 dark:text-slate-300" />
                 <span>Searching users...</span>
               </div>
             ) : isError ? (
@@ -312,9 +310,9 @@ const AttendanceConsoleWidget = () => {
 
           {/* Active Session time indicator */}
           {selectedUser.isCheckedIn && (
-            <div className="rounded-xl p-3 bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-between text-xs font-medium">
+            <div className="rounded-xl p-3 bg-indigo-50/90 border border-indigo-200/80 text-indigo-700 dark:bg-indigo-500/20 dark:border-indigo-400/35 dark:text-indigo-100 flex items-center justify-between text-xs font-medium">
               <div className="flex items-center gap-2">
-                <LuClock className="w-4 h-4 text-indigo-500 shrink-0" />
+                <LuClock className="w-4 h-4 text-indigo-600 dark:text-indigo-200 shrink-0" />
                 <span>
                   Active session since{" "}
                   <strong>
@@ -325,7 +323,7 @@ const AttendanceConsoleWidget = () => {
                   </strong>
                 </span>
               </div>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-600 dark:text-indigo-300">
+              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-indigo-600 text-white dark:bg-indigo-500/25 dark:text-indigo-200 border border-indigo-700/20 dark:border-indigo-400/35">
                 IN GYM
               </span>
             </div>
@@ -382,7 +380,7 @@ const AttendanceConsoleWidget = () => {
             <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300">
               Console Idle
             </h4>
-            <p className="text-xs text-slate-400 dark:text-slate-500 max-w-[200px] mt-1 leading-relaxed">
+            <p className="text-xs text-slate-400 dark:text-slate-500 max-w-50 mt-1 leading-relaxed">
               Search above and select a user to check them in or out.
             </p>
           </div>

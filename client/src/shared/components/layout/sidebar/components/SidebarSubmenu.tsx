@@ -53,7 +53,7 @@ const SidebarSubmenu = ({
             : "px-3 py-2.5"
         } ${
           isAnyChildActive
-            ? "text-white bg-slate-800/60 border-slate-700/60 shadow-xs"
+            ? "bg-indigo-500/20 text-indigo-100 border-indigo-400/35 shadow-xs"
             : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/30 border-transparent hover:border-slate-800/50"
         }`}
       >
@@ -65,7 +65,7 @@ const SidebarSubmenu = ({
               animate={{ opacity: 1, scaleY: 1 }}
               exit={{ opacity: 0, scaleY: 0 }}
               transition={{ duration: 0.2 }}
-              className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-white shadow-sm shadow-white/20"
+              className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-indigo-400 shadow-sm shadow-indigo-500/30"
             />
           )}
         </AnimatePresence>
@@ -79,7 +79,7 @@ const SidebarSubmenu = ({
           <div
             className={`shrink-0 flex items-center justify-center w-9 h-9 rounded-lg border transition-all duration-200 ${
               isAnyChildActive
-                ? "bg-white dark:bg-white/15 text-slate-950 dark:text-white border-white dark:border-white/20 shadow-inner"
+                ? "bg-indigo-500/25 text-indigo-200 border-indigo-400/35 shadow-inner"
                 : "bg-slate-800/50 text-slate-400 border-transparent group-hover:bg-slate-800 group-hover:text-slate-200 group-hover:scale-105"
             }`}
           >
@@ -95,7 +95,7 @@ const SidebarSubmenu = ({
               <span
                 className={`ml-3 text-[13px] tracking-wide whitespace-nowrap flex-1 text-left truncate transition-colors duration-200 ${
                   isAnyChildActive
-                    ? "font-semibold text-white"
+                    ? "font-semibold text-indigo-100"
                     : "font-medium text-slate-300 group-hover:text-white"
                 }`}
               >
@@ -106,7 +106,7 @@ const SidebarSubmenu = ({
                 transition={{ duration: 0.2, ease: "easeInOut" }}
                 className={`ml-auto text-xs shrink-0 transition-colors ${
                   isAnyChildActive
-                    ? "text-white"
+                    ? "text-indigo-200"
                     : "text-slate-500 group-hover:text-slate-300"
                 }`}
               >
@@ -146,7 +146,7 @@ const SidebarSubmenu = ({
                       <span
                         className={`absolute left-2.5 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-200 pointer-events-none z-10 ${
                           isChildActive
-                            ? "w-2 h-2 bg-white ring-4 ring-white/20 shadow-xs"
+                            ? "w-2 h-2 bg-indigo-400 ring-4 ring-indigo-500/25 shadow-xs"
                             : "w-1.5 h-1.5 bg-slate-600 group-hover/sub:bg-slate-400"
                         }`}
                       />
@@ -155,7 +155,7 @@ const SidebarSubmenu = ({
                         to={child.location}
                         className={`ml-5 flex items-center px-3 py-2 rounded-xl w-full text-[13px] tracking-wide select-none border transition-all duration-200 ease-in-out ${
                           isChildActive
-                            ? "text-slate-950 dark:text-white font-semibold bg-white dark:bg-white/15 border-white dark:border-white/20 shadow-xs"
+                            ? "bg-indigo-500/20 text-indigo-100 border-indigo-400/35 font-semibold shadow-xs"
                             : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent hover:border-slate-800/50"
                         }`}
                       >

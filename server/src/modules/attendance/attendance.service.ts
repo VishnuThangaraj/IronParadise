@@ -353,12 +353,18 @@ class AttendanceService {
       date: { $gte: start, $lte: end },
     });
 
-    const totalToday = dayRecords.length;
-    const activeNow = dayRecords.filter(
-      (r) => r.checkOut === null && r.status === "checked_in",
-    ).length;
-    const membersToday = dayRecords.filter((r) => r.role === "member").length;
-    const trainersToday = dayRecords.filter((r) => r.role === "trainer").length;
+    const totalToday = new Set(dayRecords.map((r) => r.userId)).size;
+    const activeNow = new Set(
+      dayRecords
+        .filter((r) => r.checkOut === null && r.status === "checked_in")
+        .map((r) => r.userId),
+    ).size;
+    const membersToday = new Set(
+      dayRecords.filter((r) => r.role === "member").map((r) => r.userId),
+    ).size;
+    const trainersToday = new Set(
+      dayRecords.filter((r) => r.role === "trainer").map((r) => r.userId),
+    ).size;
 
     const completed = dayRecords.filter(
       (r) => r.durationMinutes && r.durationMinutes > 0,
@@ -458,30 +464,55 @@ class AttendanceService {
       .limit(25)
       .lean();
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    if (users.length === 0) {
+      return [];
+    }
 
+    const { start, end } = this.getDayRange();
     const userIds = users.map((u) => u.userId);
-    const todayAttendances = await AttendanceModel.find({
-      userId: { $in: userIds },
-      date: { $gte: today },
-    })
-      .sort({ checkIn: -1 })
-      .lean();
 
-    const attendanceMap = new Map<string, any>();
+    const [activeSessions, todayAttendances] = await Promise.all([
+      AttendanceModel.find({
+        userId: { $in: userIds },
+        status: "checked_in",
+        checkOut: null,
+      })
+        .sort({ checkIn: -1 })
+        .lean(),
+      AttendanceModel.find({
+        userId: { $in: userIds },
+        date: { $gte: start, $lte: end },
+      })
+        .sort({ checkIn: -1 })
+        .lean(),
+    ]);
+
+    const activeMap = new Map<string, any>();
+    for (const att of activeSessions) {
+      const key = att.userId.toUpperCase();
+      if (!activeMap.has(key)) {
+        activeMap.set(key, att);
+      }
+    }
+
+    const todayMap = new Map<string, any>();
     for (const att of todayAttendances) {
-      if (!attendanceMap.has(att.userId)) {
-        attendanceMap.set(att.userId, att);
+      const key = att.userId.toUpperCase();
+      if (!todayMap.has(key)) {
+        todayMap.set(key, att);
       }
     }
 
     return users.map((user) => {
-      const att = attendanceMap.get(user.userId);
-      const isCheckedIn = att ? att.status === "checked_in" && !att.checkOut : false;
+      const key = user.userId.toUpperCase();
+      const activeAtt = activeMap.get(key);
+      const todayAtt = todayMap.get(key);
+      const att = activeAtt || todayAtt || null;
+      const isCheckedIn = Boolean(activeAtt);
+
       return {
         ...user,
-        todayAttendance: att || null,
+        todayAttendance: att,
         isCheckedIn,
       };
     });

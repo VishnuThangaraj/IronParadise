@@ -114,7 +114,7 @@ export const DemoCredentialsTag: React.FC<DemoCredentialsTagProps> = ({
                   }}
                   className={`py-1 px-2 rounded-lg text-[11px] font-semibold transition-all cursor-pointer capitalize ${
                     active
-                      ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
+                      ? "bg-slate-200/90 text-slate-800 dark:bg-slate-700 dark:text-slate-100 shadow-xs"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
@@ -181,10 +181,10 @@ export const DemoCredentialsTag: React.FC<DemoCredentialsTagProps> = ({
 
         <Button
           type="button"
-          variant="black"
+          variant="secondary"
           size="xs"
           onClick={handleAutoFill}
-          className="w-full! rounded-full! py-1.5! gap-1.5"
+          className="w-full! rounded-full! py-1.5! gap-1.5 bg-slate-800! hover:bg-slate-900! text-white! border-slate-700! dark:bg-slate-200! dark:hover:bg-slate-300! dark:text-slate-900! dark:border-slate-300!"
         >
           {filled ? <FiCheck size={13} /> : <FiKey size={13} />}
           <span>{filled ? "Filled" : "Auto-fill"}</span>

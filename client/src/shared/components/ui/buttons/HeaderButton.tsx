@@ -4,7 +4,7 @@ import Button from "./Button";
 interface HeaderButtonProps {
   icon: ReactNode;
   text: string;
-  variant: "secondary" | "blue" | "green";
+  variant: "secondary" | "blue" | "sky" | "green";
   onClick?: () => void;
   ariaLabel?: string;
   iconClassName?: string;

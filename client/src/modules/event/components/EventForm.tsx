@@ -14,15 +14,10 @@ import {
   LuUsers,
   LuUserCheck,
   LuShieldCheck,
-  LuActivity,
-  LuCircleCheck,
 } from "react-icons/lu";
 
 import Button from "@/shared/components/ui/buttons/Button";
 import Input from "@/shared/components/ui/forms/Input";
-import SelectDropdown, {
-  type SelectOption,
-} from "@/shared/components/ui/dropdown/SelectDropdown";
 import { useToast } from "@/shared/components/ui/toast";
 
 import { useEventCreate } from "../hooks/use-event.create";
@@ -33,6 +28,24 @@ import {
   type EventFormState,
 } from "../state/initial-event.state";
 import type { Event, EventFormData, EventVisibility } from "../types/event.types";
+
+const parseTimeForInput = (timeStr?: string): string => {
+  if (!timeStr) return "";
+  const trimmed = timeStr.trim();
+  if (/^\d{2}:\d{2}$/.test(trimmed)) return trimmed;
+
+  const match = trimmed.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+  if (!match) return "";
+
+  let hours = parseInt(match[1], 10);
+  const minutes = match[2];
+  const period = match[3]?.toUpperCase();
+
+  if (period === "PM" && hours < 12) hours += 12;
+  if (period === "AM" && hours === 12) hours = 0;
+
+  return `${String(hours).padStart(2, "0")}:${minutes}`;
+};
 
 export interface EventFormProps {
   open: boolean;
@@ -45,34 +58,25 @@ export interface EventFormProps {
   onSuccess?: () => void;
 }
 
-const VISIBILITY_OPTIONS: SelectOption[] = [
+const VISIBILITY_OPTIONS: {
+  value: EventVisibility;
+  label: string;
+  icon: React.ReactNode;
+}[] = [
   {
     value: "all",
     label: "Everyone (Public)",
-    icon: <LuUsers size={14} className="text-indigo-500" />,
+    icon: <LuUsers size={15} className="text-indigo-500 dark:text-indigo-400" />,
   },
   {
     value: "member",
     label: "Members Only",
-    icon: <LuUserCheck size={14} className="text-emerald-500" />,
+    icon: <LuUserCheck size={15} className="text-emerald-500 dark:text-emerald-400" />,
   },
   {
     value: "trainer",
     label: "Trainers Only",
-    icon: <LuShieldCheck size={14} className="text-purple-500" />,
-  },
-];
-
-const STATUS_OPTIONS: SelectOption[] = [
-  {
-    value: "true",
-    label: "Active Event",
-    icon: <LuCircleCheck size={14} className="text-emerald-500" />,
-  },
-  {
-    value: "false",
-    label: "Inactive",
-    icon: <LuActivity size={14} className="text-amber-500" />,
+    icon: <LuShieldCheck size={15} className="text-purple-500 dark:text-purple-400" />,
   },
 ];
 
@@ -265,7 +269,7 @@ const EventFormContent = ({
         {/* Event Date */}
         <div className="sm:col-span-6">
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-            <LuCalendar size={13} className="text-indigo-500" />
+            <LuCalendar size={13} className="text-indigo-600 dark:text-indigo-200" />
             Date *
           </span>
           <Input
@@ -280,7 +284,7 @@ const EventFormContent = ({
         {/* Event Time */}
         <div className="sm:col-span-6">
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-            <LuClock size={13} className="text-indigo-500" />
+            <LuClock size={13} className="text-indigo-600 dark:text-indigo-200" />
             Time *
           </span>
           <Input
@@ -294,43 +298,37 @@ const EventFormContent = ({
         </div>
 
         {/* Visibility */}
-        <div
-          className={`relative z-30 ${isEdit ? "sm:col-span-6" : "sm:col-span-12"}`}
-        >
+        <div className="sm:col-span-12 relative z-30">
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-            <LuEye size={13} className="text-indigo-500" />
+            <LuEye size={13} className="text-indigo-600 dark:text-indigo-200" />
             Visibility *
           </span>
-          <SelectDropdown
-            options={VISIBILITY_OPTIONS}
-            value={formData.visibility}
-            onChange={(val) => handleSelectChange("visibility", val)}
-            className="w-full py-2.5"
-          />
-        </div>
-
-        {/* Status (shown in Edit mode) */}
-        {isEdit && (
-          <div className="sm:col-span-6 relative z-20">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-              <LuActivity size={13} className="text-indigo-500" />
-              Status *
-            </span>
-            <SelectDropdown
-              options={STATUS_OPTIONS}
-              value={String(Boolean(formData.isActive))}
-              onChange={(val) =>
-                handleSelectChange("isActive", val === "true")
-              }
-              className="w-full py-2.5"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {VISIBILITY_OPTIONS.map((option) => {
+              const isSelected = formData.visibility === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => handleSelectChange("visibility", option.value)}
+                  className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-semibold transition-all duration-150 cursor-pointer ${
+                    isSelected
+                      ? "bg-indigo-50/90 dark:bg-indigo-500/20 border-indigo-400 dark:border-indigo-400/35 text-indigo-700 dark:text-indigo-100 shadow-xs"
+                      : "bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-700/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600"
+                  }`}
+                >
+                  {option.icon}
+                  <span>{option.label}</span>
+                </button>
+              );
+            })}
           </div>
-        )}
+        </div>
 
         {/* Description */}
         <div className="sm:col-span-12 relative z-10">
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-            <LuText size={13} className="text-indigo-500" />
+            <LuText size={13} className="text-indigo-600 dark:text-indigo-200" />
             Description (Optional)
           </span>
           <Input
@@ -357,7 +355,7 @@ const EventFormContent = ({
 
         <Button
           type="submit"
-          variant="primary"
+          variant="black"
           loading={isSubmitting}
         >
           {isEdit ? "Save Changes" : "Create Event"}
@@ -414,7 +412,7 @@ const EventForm = ({
         eventId: rawSource.eventId || rawSource._id || targetId || undefined,
         title: rawSource.title || "",
         date: formatToDateInput(rawSource.date),
-        time: rawSource.time || "",
+        time: parseTimeForInput(rawSource.time),
         visibility:
           (rawSource.visibility as EventVisibility) || "all",
         description: rawSource.description || "",
@@ -424,7 +422,7 @@ const EventForm = ({
         ...initialEventState,
         title: eventData?.title || "",
         date: formatToDateInput(eventData?.date),
-        time: eventData?.time || "",
+        time: parseTimeForInput(eventData?.time),
         visibility: eventData?.visibility || "all",
         description: eventData?.description || "",
         isActive: eventData?.isActive !== undefined ? eventData.isActive : true,
@@ -447,7 +445,7 @@ const EventForm = ({
         {/* Header */}
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800/80">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100 dark:border-indigo-900/60 shadow-xs shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-indigo-50/90 dark:bg-indigo-500/25 text-indigo-600 dark:text-indigo-200 flex items-center justify-center border border-indigo-200/80 dark:border-indigo-400/35 shadow-xs shrink-0">
               <LuCalendar className="w-5 h-5" />
             </div>
             <div className="flex flex-col">

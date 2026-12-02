@@ -45,7 +45,7 @@ const SidebarItems = ({
                   : "px-3 py-2.5"
               } ${
                 isActive
-                  ? "text-slate-950 dark:text-white font-semibold bg-white dark:bg-white/15 border-white dark:border-white/20 shadow-md shadow-black/30"
+                  ? "bg-indigo-500/20 text-indigo-100 border-indigo-400/35 font-semibold shadow-sm shadow-black/20"
                   : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/40 border-transparent hover:border-slate-800/60"
               }`}
             >
@@ -58,7 +58,7 @@ const SidebarItems = ({
                 <div
                   className={`shrink-0 flex items-center justify-center w-9 h-9 rounded-lg transition-all duration-200 ${
                     isActive
-                      ? "text-slate-950 dark:text-white bg-slate-950/10 dark:bg-white/15 shadow-inner"
+                      ? "text-indigo-200 bg-indigo-500/25 shadow-inner"
                       : "bg-slate-800/50 text-slate-400 group-hover:bg-slate-800 group-hover:text-slate-200 group-hover:scale-105"
                   }`}
                 >
@@ -79,7 +79,7 @@ const SidebarItems = ({
                       transition={{ duration: 0.15 }}
                       className={`ml-3 text-[13px] tracking-wide truncate ${
                         isActive
-                          ? "font-semibold text-slate-950 dark:text-white"
+                          ? "font-semibold text-indigo-100"
                           : "font-medium text-slate-300 group-hover:text-white"
                       }`}
                     >
