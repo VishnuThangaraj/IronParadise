@@ -19,8 +19,7 @@ import DataTable from "@/shared/components/ui/table/DataTable";
 import Button from "@/shared/components/ui/buttons/Button";
 import Chip from "@/shared/components/ui/chip/Chip";
 import { KPIGrid, KPICard } from "@/shared/components/ui/kpi";
-import { getDeterministicGradient } from "@/shared/utils/gradient-colors";
-import { getInitials } from "@/shared/hooks/getInitials";
+import MemberAvatar from "@/modules/member/components/MemberAvatar";
 
 import { useAssignedMembersAttendance } from "../hooks/use-assigned-members-attendance";
 import { useTrainerAssignedMembers } from "../hooks/use-trainer-assigned-members";
@@ -175,24 +174,13 @@ export const TrainerAssignedMembersAttendance = () => {
         align: "left",
         renderCell: (params) => {
           const row = params.row;
-          const initials = getInitials(row.fullName || "Member");
           return (
             <div className="flex items-center gap-3 w-full min-w-0 py-1">
-              {row.profileImage ? (
-                <img
-                  src={row.profileImage}
-                  alt={row.fullName}
-                  className="w-9 h-9 rounded-xl object-cover ring-2 ring-indigo-500/20 shrink-0"
-                />
-              ) : (
-                <div
-                  className={`w-9 h-9 rounded-xl ${getDeterministicGradient(
-                    row.userId || row.fullName || "Member",
-                  )} text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0`}
-                >
-                  {initials}
-                </div>
-              )}
+              <MemberAvatar
+                profileImage={row.profileImage}
+                name={row.fullName}
+                size="sm"
+              />
               <div className="flex flex-col justify-center min-w-0 flex-1 leading-snug">
                 <span className="font-semibold text-xs text-slate-800 dark:text-slate-100 truncate">
                   {row.fullName}

@@ -151,12 +151,20 @@ export const TrainerSidebarItems: SidebarItemType[] = [
     location: "/plan",
     children: [
       {
-        name: "Workout Plans",
+        name: "Diet Plans List",
+        location: "/plan/diet/list",
+      },
+      {
+        name: "Add Diet Plans",
+        location: "/plan/diet/add",
+      },
+      {
+        name: "Workout Plans List",
         location: "/plan/workout/list",
       },
       {
-        name: "Diet Plans",
-        location: "/plan/diet/list",
+        name: "Add Workout Plans",
+        location: "/plan/workout/add",
       },
     ],
   },

@@ -33,18 +33,21 @@ class EventController {
       const shouldFilterActive =
         activeOnly === "true" || filterActiveOnly === "true";
 
+      const userRole = req.user?.role;
+
       if (month !== undefined || year !== undefined) {
         const result = await EventService.getEventsByMonth(
           month as string | undefined,
           year as string | undefined,
           shouldFilterActive,
+          userRole,
         );
         sendResponse(res, 200, "Events fetched successfully", result);
         return;
       }
 
       const events: HydratedDocument<Event>[] =
-        await EventService.getAllEvents(shouldFilterActive);
+        await EventService.getAllEvents(shouldFilterActive, userRole);
       sendResponse(res, 200, "Events fetched successfully", events);
     } catch (error) {
       next(error);
@@ -67,6 +70,7 @@ class EventController {
         month as string | undefined,
         year as string | undefined,
         activeOnly,
+        req.user?.role,
       );
       sendResponse(res, 200, "Events fetched successfully", result);
     } catch (error) {
@@ -94,6 +98,7 @@ class EventController {
         month as string | undefined,
         year as string | undefined,
         activeOnly,
+        req.user?.role,
       );
       sendResponse(res, 200, "Birthdays fetched successfully", birthdays);
     } catch (error) {
@@ -110,7 +115,7 @@ class EventController {
     try {
       const { eventId } = req.params;
       const event: HydratedDocument<Event> =
-        await EventService.getEventById(eventId as string);
+        await EventService.getEventById(eventId as string, req.user?.role);
 
       sendResponse(res, 200, "Event fetched successfully", event);
     } catch (error) {

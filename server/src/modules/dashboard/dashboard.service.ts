@@ -741,6 +741,8 @@ class DashboardService {
 
     const upcomingEventsDocs = await EventModal.find({
       date: { $gte: startOfToday },
+      isActive: true,
+      visibility: { $in: ["all", "trainer"] },
     })
       .sort({ date: 1 })
       .limit(5);
@@ -1030,6 +1032,8 @@ class DashboardService {
 
     const upcomingEventsDocs = await EventModal.find({
       date: { $gte: startOfToday },
+      isActive: true,
+      visibility: { $in: ["all", "member"] },
     })
       .sort({ date: 1 })
       .limit(5);

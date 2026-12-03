@@ -1,16 +1,17 @@
 import { type CorsOptions } from "cors";
 import env from "./env.js";
 
-const allowedOrigins = [env.CLIENT_ORIGIN];
+const allowedOrigins = env.CLIENT_ORIGINS;
 
-console.log(`CORS configured for Client Origin >> ${env.CLIENT_ORIGIN}`);
+console.log(`CORS configured for Client Origins >> ${allowedOrigins.join(", ")}`);
 
 const corsOptions: CorsOptions = {
   origin: (
     origin: string | undefined,
     callback: (err: Error | null, allow?: boolean) => void,
   ) => {
-    if (!origin || allowedOrigins.includes(origin)) {
+    const normalizedOrigin = origin?.trim().replace(/\/+$/, "");
+    if (!normalizedOrigin || allowedOrigins.includes(normalizedOrigin)) {
       callback(null, true);
       return;
     }

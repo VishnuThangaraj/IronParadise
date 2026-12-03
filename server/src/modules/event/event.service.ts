@@ -31,6 +31,17 @@ export interface EventsByMonthResult {
 }
 
 class EventService {
+  private getAllowedVisibilities(userRole?: string): string[] | null {
+    const normalizedRole = userRole?.toLowerCase();
+    if (normalizedRole === "member") {
+      return ["all", "member"];
+    }
+    if (normalizedRole === "trainer") {
+      return ["all", "trainer"];
+    }
+    return null;
+  }
+
   // Create Event
   public async createEvent(
     data: CreateEventInput,
@@ -94,8 +105,15 @@ class EventService {
   // Get All Events
   public async getAllEvents(
     filterActiveOnly = false,
+    userRole?: string,
   ): Promise<HydratedDocument<Event>[]> {
-    const query = filterActiveOnly ? { isActive: true } : {};
+    const allowedVisibilities = this.getAllowedVisibilities(userRole);
+    const query: Record<string, any> = {
+      ...(filterActiveOnly || allowedVisibilities ? { isActive: true } : {}),
+      ...(allowedVisibilities
+        ? { visibility: { $in: allowedVisibilities } }
+        : {}),
+    };
     return await EventModal.find(query).sort({ date: 1, createdAt: -1 });
   }
 
@@ -104,7 +122,11 @@ class EventService {
     month?: number | string,
     year?: number | string,
     filterActiveOnly = true,
+    userRole?: string,
   ): Promise<BirthdayUser[]> {
+    if (userRole?.toLowerCase() === "member") {
+      return [];
+    }
     const now = new Date();
     const targetMonth =
       month !== undefined && month !== "" && !isNaN(Number(month))
@@ -230,6 +252,7 @@ class EventService {
     month?: number | string,
     year?: number | string,
     filterActiveOnly = false,
+    userRole?: string,
   ): Promise<EventsByMonthResult> {
     const now = new Date();
 
@@ -282,12 +305,16 @@ class EventService {
       Date.UTC(targetYear, targetMonth, 0, 23, 59, 59, 999),
     );
 
-    const query = {
+    const allowedVisibilities = this.getAllowedVisibilities(userRole);
+    const query: Record<string, any> = {
       date: {
         $gte: startDate,
         $lte: endDate,
       },
-      ...(filterActiveOnly ? { isActive: true } : {}),
+      ...(filterActiveOnly || allowedVisibilities ? { isActive: true } : {}),
+      ...(allowedVisibilities
+        ? { visibility: { $in: allowedVisibilities } }
+        : {}),
     };
 
     // Concurrently fetch scheduled events and member/trainer birthdays
@@ -297,7 +324,12 @@ class EventService {
         time: 1,
         createdAt: 1,
       }),
-      this.getBirthdaysByMonth(targetMonth, targetYear, filterActiveOnly),
+      this.getBirthdaysByMonth(
+        targetMonth,
+        targetYear,
+        filterActiveOnly,
+        userRole,
+      ),
     ]);
 
     return {
@@ -314,7 +346,10 @@ class EventService {
   public getEventByMonth = this.getEventsByMonth;
 
   // Get Event by Id
-  public async getEventById(eventId: string): Promise<HydratedDocument<Event>> {
+  public async getEventById(
+    eventId: string,
+    userRole?: string,
+  ): Promise<HydratedDocument<Event>> {
     if (!eventId) {
       throw new AppError("Event ID is required", 400);
     }
@@ -328,6 +363,14 @@ class EventService {
 
     if (!event) {
       throw new AppError("Event not found", 404);
+    }
+
+    const allowedVisibilities = this.getAllowedVisibilities(userRole);
+    if (
+      allowedVisibilities &&
+      (!event.isActive || !allowedVisibilities.includes(event.visibility))
+    ) {
+      throw new AppError("You do not have permission to view this event", 403);
     }
 
     return event;

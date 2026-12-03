@@ -27,6 +27,7 @@ import { KPIGrid, KPICard } from "@/shared/components/ui/kpi";
 
 import { useTrainerAssignedMembers } from "../hooks/use-trainer-assigned-members";
 import type { AssignedMemberItem } from "../types/trainer.types";
+import MemberAvatar from "@/modules/member/components/MemberAvatar";
 
 const statusFilterOptions = [
   { value: "all", label: "All Statuses" },
@@ -120,20 +121,13 @@ export const TrainerAssignedMembers = () => {
           minWidth: 200,
           renderCell: (params) => {
             const row = params.row;
-            const initials = row.fullName?.trim()?.slice(0, 2).toUpperCase() || "MB";
             return (
               <div className="flex items-center gap-3 h-full w-full min-w-0 leading-normal">
-                {row.profileImage ? (
-                  <img
-                    src={row.profileImage}
-                    alt={row.fullName}
-                    className="w-9 h-9 rounded-xl object-cover ring-2 ring-indigo-500/20 shrink-0"
-                  />
-                ) : (
-                  <div className="w-9 h-9 rounded-xl bg-indigo-500/20 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-200 border border-indigo-400/35 flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
-                    {initials}
-                  </div>
-                )}
+                <MemberAvatar
+                  profileImage={row.profileImage}
+                  name={row.fullName}
+                  size="sm"
+                />
                 <div className="flex flex-col justify-center min-w-0">
                   <span className="font-semibold text-sm text-slate-800 dark:text-white truncate leading-tight">
                     {row.fullName}
@@ -412,7 +406,6 @@ export const TrainerAssignedMembers = () => {
           <div className="flex flex-col gap-6">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {paginatedGridMembers.map((member) => {
-              const initials = member.fullName?.trim()?.slice(0, 2).toUpperCase() || "MB";
               const att = member.todayAttendance;
               const assignment = member.assignment;
               const isAct = (assignment?.status || "ACTIVE").toUpperCase() === "ACTIVE";
@@ -426,17 +419,11 @@ export const TrainerAssignedMembers = () => {
                     {/* Top Bar: Profile & Roster Status */}
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3.5">
-                        {member.profileImage ? (
-                          <img
-                            src={member.profileImage}
-                            alt={member.fullName}
-                            className="w-13 h-13 rounded-2xl object-cover ring-2 ring-indigo-500/20 group-hover:ring-indigo-500 transition-all"
-                          />
-                        ) : (
-                          <div className="w-13 h-13 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-                            {initials}
-                          </div>
-                        )}
+                        <MemberAvatar
+                          profileImage={member.profileImage}
+                          name={member.fullName}
+                          size="md"
+                        />
                         <div>
                           <h4 className="font-bold text-base text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                             {member.fullName}

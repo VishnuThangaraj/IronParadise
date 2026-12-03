@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSelector } from "react-redux";
 import { FiPlus } from "react-icons/fi";
 import {
   LuClock,
@@ -24,6 +25,7 @@ import {
   VISIBILITY_CONFIG,
 } from "@/shared/components/ui/calendar/config/calendar.config";
 
+import { selectUser } from "@/modules/auth/redux/auth.selector";
 import EventForm from "../components/EventForm";
 import { initialEventState } from "../state/initial-event.state";
 import { useEventsByMonth } from "../hooks/use-event.fetch";
@@ -48,6 +50,13 @@ const formatDateForInput = (val?: string | Date | null): string => {
 };
 
 const EventsCalendar = () => {
+  const currentUser = useSelector(selectUser);
+  const role = currentUser?.role?.toLowerCase();
+  const isMember = role === "member";
+  const isTrainer = role === "trainer";
+  const canCreateEvents = role === "admin";
+  const canModifyEvents = role === "admin" || isTrainer;
+
   // Navigation & selection state
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -79,17 +88,31 @@ const EventsCalendar = () => {
     },
   });
 
-  // Extract events and birthdays safely
+  // Extract events and birthdays safely (respecting role visibility rules)
   const events: Event[] = useMemo(() => {
     if (!monthData?.data) return [];
-    if (Array.isArray(monthData.data)) return monthData.data;
-    return monthData.data.events || [];
-  }, [monthData]);
+    const rawEvents = Array.isArray(monthData.data)
+      ? monthData.data
+      : monthData.data.events || [];
+
+    if (isMember) {
+      return rawEvents.filter(
+        (e) => e.visibility === "all" || e.visibility === "member",
+      );
+    }
+    if (isTrainer) {
+      return rawEvents.filter(
+        (e) => e.visibility === "all" || e.visibility === "trainer",
+      );
+    }
+    return rawEvents;
+  }, [monthData, isMember, isTrainer]);
 
   const birthdays: BirthdayUser[] = useMemo(() => {
+    if (isMember) return [];
     if (!monthData?.data || Array.isArray(monthData.data)) return [];
     return monthData.data.birthdays || [];
-  }, [monthData]);
+  }, [monthData, isMember]);
 
   // Selected date key (YYYY-MM-DD)
   const selectedDateKey = toDateKey(selectedDate);
@@ -177,27 +200,33 @@ const EventsCalendar = () => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <PageHeader
-            title="Event Management"
-            description="Plan, schedule, and track fitness activities and gym workshops."
+            title={isMember ? "Events Calendar" : "Event Management"}
+            description={
+              isMember
+                ? "View upcoming public and member events scheduled at IronParadise."
+                : "Plan, schedule, and track fitness activities and gym workshops."
+            }
           />
         </div>
-        <div>
-          <Button
-            variant="black"
-            className="font-semibold text-sm px-4!"
-            aria-label="Add Event"
-            onClick={() => {
-              setIsEdit(false);
-              setCurrentEvent({});
-              setEventData(initialEventState);
-              setOpenForm(true);
-            }}
-          >
-            <div className="flex items-center gap-2">
-              <FiPlus size={16} /> <span>Add Event</span>
-            </div>
-          </Button>
-        </div>
+        {canCreateEvents && (
+          <div>
+            <Button
+              variant="black"
+              className="font-semibold text-sm px-4!"
+              aria-label="Add Event"
+              onClick={() => {
+                setIsEdit(false);
+                setCurrentEvent({});
+                setEventData(initialEventState);
+                setOpenForm(true);
+              }}
+            >
+              <div className="flex items-center gap-2">
+                <FiPlus size={16} /> <span>Add Event</span>
+              </div>
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Main Calendar & Schedule Grid */}
@@ -211,6 +240,7 @@ const EventsCalendar = () => {
             events={events}
             birthdays={birthdays}
             selectedDate={selectedDate}
+            showLegend={!isMember}
             onSelectDate={(newDate) => {
               setSelectedDate(newDate);
               // If selected date is in another month, update calendar view
@@ -247,15 +277,17 @@ const EventsCalendar = () => {
             </div>
 
             {/* Plus Button */}
-            <Button
-              variant="secondary"
-              onClick={handleAddEventForDate}
-              aria-label="Add event for this date"
-              className="w-9 h-9 shrink-0 rounded-full! p-0! flex items-center justify-center bg-slate-100! hover:bg-slate-200! text-slate-700! dark:bg-zinc-800! dark:hover:bg-zinc-700! dark:text-zinc-200! border border-slate-200! dark:border-zinc-700!"
-              title="Add event for this date"
-            >
-              <FiPlus size={18} />
-            </Button>
+            {canCreateEvents && (
+              <Button
+                variant="secondary"
+                onClick={handleAddEventForDate}
+                aria-label="Add event for this date"
+                className="w-9 h-9 shrink-0 rounded-full! p-0! flex items-center justify-center bg-slate-100! hover:bg-slate-200! text-slate-700! dark:bg-zinc-800! dark:hover:bg-zinc-700! dark:text-zinc-200! border border-slate-200! dark:border-zinc-700!"
+                title="Add event for this date"
+              >
+                <FiPlus size={18} />
+              </Button>
+            )}
           </div>
 
           <hr className="border-gray-200/80 dark:border-zinc-800 my-1" />
@@ -333,27 +365,31 @@ const EventsCalendar = () => {
                         >
                           <LuEye size={15} />
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleEditEvent(event)}
-                          className="p-1.5 rounded-lg text-gray-400 hover:text-primary hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                          aria-label="Edit event"
-                          title="Edit event"
-                        >
-                          <LuPencil size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEventToDelete(event);
-                            setOpenDeleteModal(true);
-                          }}
-                          className="p-1.5 rounded-lg text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                          aria-label="Delete event"
-                          title="Delete event"
-                        >
-                          <LuTrash2 size={15} />
-                        </button>
+                        {canModifyEvents && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleEditEvent(event)}
+                              className="p-1.5 rounded-lg text-gray-400 hover:text-primary hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                              aria-label="Edit event"
+                              title="Edit event"
+                            >
+                              <LuPencil size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEventToDelete(event);
+                                setOpenDeleteModal(true);
+                              }}
+                              className="p-1.5 rounded-lg text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                              aria-label="Delete event"
+                              title="Delete event"
+                            >
+                              <LuTrash2 size={15} />
+                            </button>
+                          </>
+                        )}
                       </div>
                     </div>
 

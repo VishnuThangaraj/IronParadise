@@ -22,6 +22,7 @@ export interface CalendarViewProps {
   onNextMonth?: () => void;
   onToday?: () => void;
   showHeader?: boolean;
+  showLegend?: boolean;
   className?: string;
 }
 
@@ -36,6 +37,7 @@ const CalendarView = ({
   onNextMonth,
   onToday,
   showHeader = true,
+  showLegend = true,
   className = "",
 }: CalendarViewProps) => {
   // Generate the 35 or 42 grid slots for the calendar
@@ -190,30 +192,32 @@ const CalendarView = ({
       </div>
 
       {/* 4. Legend */}
-      <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 pt-2 font-semibold text-xs text-gray-500 dark:text-zinc-400 w-full">
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 opacity-65"></span>
-          <span>All (Public)</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-sky-500 opacity-65"></span>
-          <span>Members</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-indigo-500 opacity-65"></span>
-          <span>Trainers</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-rose-500 opacity-65"></span>
-          <span>Private</span>
-        </div>
-        {birthdays.length > 0 && (
+      {showLegend && (
+        <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 pt-2 font-semibold text-xs text-gray-500 dark:text-zinc-400 w-full">
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-amber-400/60 dark:bg-amber-400/50"></span>
-            <span>Birthdays 🎂</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-500 opacity-65"></span>
+            <span>All (Public)</span>
           </div>
-        )}
-      </div>
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-sky-500 opacity-65"></span>
+            <span>Members</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-indigo-500 opacity-65"></span>
+            <span>Trainers</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-rose-500 opacity-65"></span>
+            <span>Private</span>
+          </div>
+          {birthdays.length > 0 && (
+            <div className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-amber-400/60 dark:bg-amber-400/50"></span>
+              <span>Birthdays 🎂</span>
+            </div>
+          )}
+        </div>
+      )}
     </Container>
   );
 };
