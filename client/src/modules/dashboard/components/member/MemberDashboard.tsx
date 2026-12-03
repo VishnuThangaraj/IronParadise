@@ -66,7 +66,7 @@ export const MemberDashboard = ({ overview }: MemberDashboardProps) => {
       {/* Hero Member Profile Banner */}
       <Container
         variant="secondary"
-        className="w-full! max-w-full! mx-0! p-6! sm:p-8! rounded-3xl! border-indigo-200/50! dark:border-indigo-900/30! bg-linear-to-br from-white via-indigo-50/20 to-slate-50 dark:from-slate-900 dark:via-indigo-950/20 dark:to-slate-900/80 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+        className="w-full! max-w-full! mx-0! p-6! sm:p-8! rounded-2xl! border-indigo-200/50! dark:border-indigo-900/30! bg-linear-to-br from-white via-indigo-50/20 to-slate-50 dark:from-slate-900 dark:via-indigo-950/20 dark:to-slate-900/80 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
       >
         <div className="flex items-center gap-4 sm:gap-6">
           <div className="relative shrink-0">
@@ -192,7 +192,7 @@ export const MemberDashboard = ({ overview }: MemberDashboardProps) => {
         {/* Left Column: Assigned Personal Trainer (5 cols) */}
         <Container
           variant="secondary"
-          className="lg:col-span-5 w-full! max-w-full! mx-0! p-6! rounded-3xl! flex flex-col justify-between gap-5 border-slate-200/80 dark:border-slate-800"
+          className="lg:col-span-5 w-full! max-w-full! mx-0! p-6! rounded-2xl! flex flex-col justify-between gap-5 border-slate-200/80 dark:border-slate-800"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -284,7 +284,7 @@ export const MemberDashboard = ({ overview }: MemberDashboardProps) => {
         {/* Right Column: Active Workout & Diet Strategy (7 cols) */}
         <Container
           variant="secondary"
-          className="lg:col-span-7 w-full! max-w-full! mx-0! p-6! rounded-3xl! flex flex-col justify-between gap-5 border-slate-200/80 dark:border-slate-800"
+          className="lg:col-span-7 w-full! max-w-full! mx-0! p-6! rounded-2xl! flex flex-col justify-between gap-5 border-slate-200/80 dark:border-slate-800"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -372,7 +372,7 @@ export const MemberDashboard = ({ overview }: MemberDashboardProps) => {
         {/* Recent Attendance Log (7 cols) */}
         <Container
           variant="secondary"
-          className="lg:col-span-7 w-full! max-w-full! mx-0! p-6! rounded-3xl! flex flex-col gap-4 border-slate-200/80 dark:border-slate-800"
+          className="lg:col-span-7 w-full! max-w-full! mx-0! p-6! rounded-2xl! flex flex-col gap-4 border-slate-200/80 dark:border-slate-800"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -440,7 +440,7 @@ export const MemberDashboard = ({ overview }: MemberDashboardProps) => {
         {/* Quick Member Actions & Membership Snapshot (5 cols) */}
         <Container
           variant="secondary"
-          className="lg:col-span-5 w-full! max-w-full! mx-0! p-6! rounded-3xl! flex flex-col justify-between gap-5 border-slate-200/80 dark:border-slate-800"
+          className="lg:col-span-5 w-full! max-w-full! mx-0! p-6! rounded-2xl! flex flex-col justify-between gap-5 border-slate-200/80 dark:border-slate-800"
         >
           <div className="flex items-center gap-2">
             <div className="p-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">

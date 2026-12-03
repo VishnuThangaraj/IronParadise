@@ -441,7 +441,7 @@ const EventForm = ({
         },
       }}
     >
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] sm:w-[85%] max-w-xl md:max-w-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl shadow-2xl outline-none p-6 md:p-7 text-slate-800 dark:text-slate-100 transition-all duration-200 max-h-[90vh] overflow-y-auto">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] sm:w-[85%] max-w-xl md:max-w-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl shadow-2xl outline-none p-6 md:p-7 text-slate-800 dark:text-slate-100 transition-all duration-200 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800/80">
           <div className="flex items-center gap-3.5">

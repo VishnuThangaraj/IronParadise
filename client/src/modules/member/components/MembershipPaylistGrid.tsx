@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import {
   LuIndianRupee,
   LuCreditCard,
@@ -10,6 +11,7 @@ import {
 import Container from "@/shared/components/ui/containers/Container";
 import Button from "@/shared/components/ui/buttons/Button";
 import Chip from "@/shared/components/ui/chip/Chip";
+import Pagination from "@/shared/components/ui/pagination/Pagination";
 import { getDeterministicGradient } from "@/shared/utils/gradient-colors";
 import { formatDate } from "@/shared/utils/formatDate";
 import type { MemberPaymentItem } from "../types/member-payment.types";
@@ -36,19 +38,30 @@ const getStatusChip = (status?: string) => {
   }
 };
 
+const PAGE_SIZE = 9;
+
 const MembershipPaylistGrid = ({
   payments = [],
   loading = false,
   onPay,
   onViewReceipts,
 }: MembershipPaylistGridProps) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(payments.length / PAGE_SIZE));
+  const activePage = Math.min(currentPage, totalPages);
+
+  const paginatedPayments = useMemo(() => {
+    const start = (activePage - 1) * PAGE_SIZE;
+    return payments.slice(start, start + PAGE_SIZE);
+  }, [payments, activePage]);
+
   if (loading && payments.length === 0) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
-            className="h-72 rounded-3xl bg-slate-100 dark:bg-slate-800/40 animate-pulse border border-slate-200/50 dark:border-white/5"
+            className="h-72 rounded-2xl bg-slate-100 dark:bg-slate-800/40 animate-pulse border border-slate-200/50 dark:border-white/5"
           />
         ))}
       </div>
@@ -74,8 +87,9 @@ const MembershipPaylistGrid = ({
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
-      {payments.map((payment) => {
+    <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
+        {paginatedPayments.map((payment) => {
         const total = Number(payment.totalAmount) || 0;
         const paid = Number(payment.amountPaid) || 0;
         const due =
@@ -94,7 +108,7 @@ const MembershipPaylistGrid = ({
           <Container
             key={payment.paymentId || payment._id}
             variant="secondary"
-            className="w-full! max-w-none! mx-0! p-5! rounded-3xl! flex-col justify-between gap-4 shadow-xs hover:shadow-lg transition-all duration-300"
+            className="w-full! max-w-none! mx-0! p-5! rounded-2xl! flex-col justify-between gap-4 shadow-xs hover:shadow-lg transition-all duration-300"
           >
             {/* Header: Avatar, Name, ID & Status Badge */}
             <div className="flex items-start justify-between gap-3">
@@ -215,30 +229,45 @@ const MembershipPaylistGrid = ({
             </div>
 
             {/* Card Action Buttons */}
-            <div className="grid grid-cols-2 gap-2 pt-1">
+            <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-white/10">
               <Button
-                variant={isPaid ? "secondary" : "primary"}
+                variant={isPaid ? "secondary" : "plainGreen"}
                 size="sm"
-                className="w-full! justify-center! text-xs! font-bold! rounded-xl!"
-                onClick={() => onPay?.(payment)}
+                type="button"
+                disabled={isPaid}
+                onClick={() => {
+                  if (!isPaid) onPay?.(payment);
+                }}
+                className="flex-1 py-2 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <LuCreditCard className="w-3.5 h-3.5 mr-1" />
-                <span>{isPaid ? "View Paid" : "Collect Fee"}</span>
+                <LuCreditCard className="w-3.5 h-3.5" />
+                <span>{isPaid ? "Paid" : "Collect Fee"}</span>
               </Button>
 
               <Button
-                variant="secondary"
+                variant="sky"
                 size="sm"
-                className="w-full! justify-center! text-xs! font-bold! rounded-xl!"
+                type="button"
                 onClick={() => onViewReceipts?.(payment)}
+                className="px-3 py-2 text-xs font-semibold flex items-center justify-center gap-1.5"
+                title="View Receipts"
               >
-                <LuReceipt className="w-3.5 h-3.5 mr-1" />
+                <LuReceipt className="w-3.5 h-3.5" />
                 <span>Receipts</span>
               </Button>
             </div>
           </Container>
         );
       })}
+      </div>
+
+      <Pagination
+        currentPage={activePage}
+        totalItems={payments.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setCurrentPage}
+        itemLabel="members"
+      />
     </div>
   );
 };

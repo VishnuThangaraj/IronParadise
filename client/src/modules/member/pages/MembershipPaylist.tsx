@@ -99,18 +99,19 @@ const MembershipPaylist = () => {
           {/* 4. Search and Filters Toolbar */}
           <Container
             variant="secondary"
-            className="w-full! max-w-full! mx-0! flex flex-col sm:flex-row justify-between items-stretch sm:items-center p-3.5! sm:p-3! rounded-2xl! shadow-xs gap-3 relative! z-30! overflow-visible!"
+            className="w-full! max-w-full! mx-0! flex flex-col md:flex-row justify-between items-stretch md:items-center p-3.5! sm:p-3! gap-3.5 rounded-2xl! shadow-xs relative! z-30! overflow-visible!"
           >
-            <div className="w-full sm:max-w-md">
+            <div className="flex-1 min-w-0">
               <SearchBar
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onClear={() => setSearchQuery("")}
                 placeholder="Search member, ID, phone, email, or plan..."
+                containerClassName="w-full! md:w-[368px]!"
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-4">
+            <div className="flex flex-wrap items-center gap-3 justify-end">
               {/* View Mode Toggle (Table / Grid) */}
               <ViewModeToggle viewMode={viewMode} setViewMode={setViewMode} />
 

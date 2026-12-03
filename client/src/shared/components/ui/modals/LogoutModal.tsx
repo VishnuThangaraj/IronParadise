@@ -44,7 +44,7 @@ const LogoutModal = ({ open, onClose, onConfirm }: LogoutModalProps) => {
         },
       }}
     >
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-md bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 rounded-3xl shadow-2xl outline-none p-6 text-slate-800 dark:text-slate-100 transition-colors duration-200">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-md bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 rounded-2xl shadow-2xl outline-none p-6 text-slate-800 dark:text-slate-100 transition-colors duration-200">
         {/* Header  */}
         <div className="flex justify-start items-center gap-3 mb-4">
           <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center border border-rose-100 dark:border-rose-900/60 shadow-xs">

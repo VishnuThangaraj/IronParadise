@@ -18,11 +18,14 @@
   }
 
   #printable-trainer-invoice,
-  #printable-trainer-invoice * {
+  #printable-trainer-invoice *,
+  #printable-member-invoice,
+  #printable-member-invoice * {
     visibility: visible;
   }
 
-  #printable-trainer-invoice {
+  #printable-trainer-invoice,
+  #printable-member-invoice {
     position: fixed;
     left: 0;
     top: 0;

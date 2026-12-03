@@ -25,8 +25,8 @@ export const getMemberPaylistColumns = (
   {
     field: "userId",
     headerName: "Member ID",
-    flex: 0.9,
-    minWidth: 135,
+    flex: 0.75,
+    minWidth: 105,
     renderCell: (params) => {
       const payment = params.row;
       return (
@@ -44,8 +44,8 @@ export const getMemberPaylistColumns = (
   {
     field: "fullName",
     headerName: "Member Name",
-    flex: 1.4,
-    minWidth: 190,
+    flex: 1.5,
+    minWidth: 205,
     renderCell: (params) => {
       const payment = params.row;
       const initial = payment.fullName
@@ -78,14 +78,9 @@ export const getMemberPaylistColumns = (
             </div>
           </div>
 
-          <div className="flex flex-col justify-center min-w-0 flex-1 overflow-hidden">
-            <span className="font-semibold text-slate-800 dark:text-slate-100 truncate text-xs sm:text-sm leading-tight">
-              {payment.fullName}
-            </span>
-            <span className="text-[11px] text-slate-400 dark:text-slate-500 truncate leading-tight mt-0.5">
-              {payment.email || payment.phoneNumber || "No contact"}
-            </span>
-          </div>
+          <span className="font-semibold text-slate-800 dark:text-slate-100 truncate min-w-0 flex-1 text-xs sm:text-sm">
+            {payment.fullName}
+          </span>
         </div>
       );
     },
@@ -93,12 +88,12 @@ export const getMemberPaylistColumns = (
   {
     field: "membershipPlan",
     headerName: "Enrolled Plan",
-    flex: 1.2,
-    minWidth: 165,
+    flex: 1.3,
+    minWidth: 185,
     renderCell: (params) => {
       const plan = params.row.membershipPlan;
       return (
-        <div className="flex items-center gap-2.5 h-full min-w-0">
+        <div className="flex items-center gap-2.5 h-full w-full min-w-0 overflow-hidden">
           <div className="w-7 h-7 min-w-[28px] max-w-[28px] h-[28px] rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900/40 shadow-2xs">
             <LuCrown className="w-3.5 h-3.5" />
           </div>
@@ -128,8 +123,8 @@ export const getMemberPaylistColumns = (
   {
     field: "assignment",
     headerName: "Plan Validity",
-    flex: 1.1,
-    minWidth: 155,
+    flex: 1,
+    minWidth: 145,
     renderCell: (params) => {
       const asgn = params.row.assignment;
       if (!asgn || !asgn.endDate) {
@@ -145,13 +140,13 @@ export const getMemberPaylistColumns = (
 
       const isExpired = asgn.status === "EXPIRED";
       return (
-        <div className="flex items-center gap-2 h-full text-xs font-mono">
+        <div className="flex items-center gap-2 h-full w-full min-w-0 overflow-hidden text-xs font-mono">
           <div className="w-7 h-7 min-w-[28px] max-w-[28px] h-[28px] rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0 border border-slate-200/70 dark:border-slate-700/70 shadow-2xs">
             <LuCalendar className="w-3.5 h-3.5 text-slate-400" />
           </div>
           <div className="flex flex-col justify-center min-w-0 flex-1">
-            <span className="text-slate-700 dark:text-slate-300 font-medium leading-tight">
-              {formatDate(asgn.endDate)}
+            <span className="text-slate-700 dark:text-slate-300 font-medium truncate leading-tight">
+              {formatDate(asgn.endDate, false)}
             </span>
             <span
               className={`text-[10px] font-semibold leading-tight mt-0.5 ${
@@ -168,8 +163,8 @@ export const getMemberPaylistColumns = (
   {
     field: "totalAmount",
     headerName: "Total Fee",
-    flex: 0.8,
-    minWidth: 95,
+    flex: 0.75,
+    minWidth: 90,
     renderCell: (params) => {
       const total = Number(params.value) || 0;
       return (
@@ -183,8 +178,8 @@ export const getMemberPaylistColumns = (
   {
     field: "amountPaid",
     headerName: "Paid",
-    flex: 0.8,
-    minWidth: 95,
+    flex: 0.75,
+    minWidth: 90,
     renderCell: (params) => {
       const paid = Number(params.value) || 0;
       return (
@@ -197,8 +192,8 @@ export const getMemberPaylistColumns = (
   {
     field: "amountDue",
     headerName: "Due",
-    flex: 0.8,
-    minWidth: 95,
+    flex: 0.75,
+    minWidth: 90,
     renderCell: (params) => {
       const due = Number(params.value) || 0;
       return (
@@ -219,21 +214,24 @@ export const getMemberPaylistColumns = (
   {
     field: "paymentStatus",
     headerName: "Status",
-    flex: 0.85,
-    minWidth: 110,
+    flex: 0.8,
+    minWidth: 105,
     renderCell: (params) => {
       const status = String(params.value || "PENDING").toUpperCase();
-      switch (status) {
-        case "PAID":
-          return <Chip variant="active" size="xs" dot label="PAID" />;
-        case "PARTIAL":
-          return <Chip variant="blue" size="xs" dot label="PARTIAL" />;
-        case "OVERDUE":
-          return <Chip variant="danger" size="xs" dot label="OVERDUE" />;
-        case "PENDING":
-        default:
-          return <Chip variant="warning" size="xs" dot label="PENDING" />;
-      }
+      const chip = (() => {
+        switch (status) {
+          case "PAID":
+            return <Chip variant="active" size="xs" dot label="PAID" />;
+          case "PARTIAL":
+            return <Chip variant="blue" size="xs" dot label="PARTIAL" />;
+          case "OVERDUE":
+            return <Chip variant="danger" size="xs" dot label="OVERDUE" />;
+          case "PENDING":
+          default:
+            return <Chip variant="warning" size="xs" dot label="PENDING" />;
+        }
+      })();
+      return <div className="flex items-center h-full">{chip}</div>;
     },
   },
   {
@@ -241,7 +239,7 @@ export const getMemberPaylistColumns = (
     headerName: "Actions",
     sortable: false,
     filterable: false,
-    width: 130,
+    width: 110,
     renderCell: (params) => {
       const payment = params.row;
       const isPaid = (payment.paymentStatus || "").toUpperCase() === "PAID";
@@ -251,14 +249,15 @@ export const getMemberPaylistColumns = (
           <Tooltip title={isPaid ? "Paid in Full" : "Collect Payment"} position="top">
             <button
               type="button"
+              disabled={isPaid}
               onClick={(e) => {
                 e.stopPropagation();
-                actions?.onPay?.(payment);
+                if (!isPaid) actions?.onPay?.(payment);
               }}
-              className={`p-1.5 rounded-xl border transition-all duration-200 active:scale-90 cursor-pointer ${
+              className={`p-1.5 rounded-xl border transition-all duration-200 ${
                 isPaid
-                  ? "text-slate-400 hover:text-slate-600 border-transparent hover:bg-slate-100 dark:hover:bg-slate-800"
-                  : "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 border-indigo-200/80 dark:border-indigo-800/80 hover:bg-indigo-100"
+                  ? "bg-slate-100 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500 border-slate-200/80 dark:border-slate-700/60 opacity-60 cursor-not-allowed"
+                  : "text-white bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-500/80 dark:hover:bg-emerald-500 border-emerald-600/20 dark:border-emerald-400/30 active:scale-90 cursor-pointer"
               }`}
               aria-label="Collect Fee"
             >
@@ -273,7 +272,7 @@ export const getMemberPaylistColumns = (
                 e.stopPropagation();
                 actions?.onViewReceipts?.(payment);
               }}
-              className="p-1.5 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-transparent transition-all duration-200 active:scale-90 cursor-pointer"
+              className="p-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-100 border border-indigo-200 dark:border-indigo-400/35 hover:bg-indigo-100 dark:hover:bg-indigo-500/30 transition-all duration-200 active:scale-90 cursor-pointer"
               aria-label="View Receipts"
             >
               <LuReceipt className="w-4 h-4" />

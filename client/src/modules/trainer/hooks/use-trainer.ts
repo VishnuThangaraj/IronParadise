@@ -36,7 +36,7 @@ const useTrainer = (initialData?: TrainerFormState) => {
   const dispatch = useDispatch<AppDispatch>();
   const { addToast } = useToast();
 
-  const [viewMode, setViewMode] = useState("list");
+  const [viewMode, setViewMode] = useState("grid");
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 

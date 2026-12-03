@@ -4,6 +4,7 @@ const PREFIX = {
   event: "EVT",
   admin: "ADM",
   member: "MBR",
+  message: "MSG",
   enquiry: "ENQ",
   payment: "PAY",
   trainer: "TRN",

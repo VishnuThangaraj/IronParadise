@@ -62,7 +62,7 @@ const MembershipPlanFormInner = ({
     >
       <Container
         variant="secondary"
-        className="rounded-3xl! p-6 sm:p-8 md:p-10 flex flex-col gap-8 shadow-xl"
+        className="rounded-2xl! p-6 sm:p-8 md:p-10 flex flex-col gap-8 shadow-xl"
       >
         {/* Section 1: Basic Information */}
         <div className="flex flex-col gap-5">
@@ -364,7 +364,7 @@ const MembershipPlanForm = () => {
       {isEditMode && planLoading && !currentMembershipPlan ? (
         <Container
           variant="secondary"
-          className="rounded-3xl! p-12 flex flex-col items-center justify-center gap-4 min-h-90"
+          className="rounded-2xl! p-12 flex flex-col items-center justify-center gap-4 min-h-90"
         >
           <div className="w-10 h-10 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin" />
           <p className="text-sm font-medium text-slate-500 dark:text-slate-400">

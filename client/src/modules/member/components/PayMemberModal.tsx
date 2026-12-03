@@ -3,7 +3,6 @@ import { Modal } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   LuCreditCard,
-  LuX,
   LuIndianRupee,
   LuCheck,
   LuFileText,
@@ -77,6 +76,14 @@ const PayMemberForm = ({ payment, onClose, onSuccess }: PayMemberFormProps) => {
       return;
     }
 
+    if (amount > due) {
+      addToast({
+        type: "error",
+        message: `Payment amount cannot exceed the pending due of ₹${due.toLocaleString("en-IN")}.`,
+      });
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       await recordMemberPayment({
@@ -116,9 +123,9 @@ const PayMemberForm = ({ payment, onClose, onSuccess }: PayMemberFormProps) => {
   };
 
   return (
-    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-lg max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-2xl outline-none text-slate-800 dark:text-slate-100 transition-colors duration-200 overflow-hidden">
+    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-[620px] max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-2xl outline-none text-slate-800 dark:text-slate-100 transition-colors duration-200 overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between p-5 sm:p-6 pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
+      <div className="flex items-center p-5 sm:p-6 pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100 dark:border-indigo-900/40 shadow-xs shrink-0">
             <LuCreditCard className="w-5 h-5" />
@@ -133,21 +140,12 @@ const PayMemberForm = ({ payment, onClose, onSuccess }: PayMemberFormProps) => {
             </p>
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className="p-2 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-          aria-label="Close modal"
-        >
-          <LuX className="w-5 h-5" />
-        </button>
       </div>
 
       {/* Content Form */}
       <form
         onSubmit={handleSubmit}
-        className="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1"
+        className="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
       >
         {/* Member summary card */}
         <div className="rounded-2xl p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
@@ -212,7 +210,6 @@ const PayMemberForm = ({ payment, onClose, onSuccess }: PayMemberFormProps) => {
             <input
               type="number"
               min="1"
-              max={total * 2}
               value={amount || ""}
               onChange={(e) => setAmount(Number(e.target.value))}
               required
@@ -284,25 +281,23 @@ const PayMemberForm = ({ payment, onClose, onSuccess }: PayMemberFormProps) => {
         </div>
 
         {/* Footer actions */}
-        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
           <Button
-            type="button"
             variant="secondary"
             size="sm"
+            type="button"
             onClick={onClose}
-            disabled={isSubmitting}
-            className="rounded-xl! text-xs!"
           >
             Cancel
           </Button>
           <Button
-            type="submit"
-            variant="primary"
+            variant="black"
             size="sm"
-            disabled={isSubmitting}
-            className="rounded-xl! text-xs! font-bold!"
+            type="submit"
+            loading={isSubmitting}
+            className="px-6"
           >
-            {isSubmitting ? "Processing..." : "Confirm & Record Payment"}
+            Confirm Payment
           </Button>
         </div>
       </form>

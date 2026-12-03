@@ -20,7 +20,7 @@ export const useTrainerPayroll = () => {
   const loading = useSelector(selectTrainerLoading);
   const error = useSelector(selectTrainerError);
 
-  const [viewMode, setViewMode] = useState("list");
+  const [viewMode, setViewMode] = useState("grid");
   const [searchQuery, setSearchQuery] = useState(initialTrainerId);
   const [paymentStatusFilter, setPaymentStatusFilter] = useState("all");
   const [employmentFilter, setEmploymentFilter] = useState("all");

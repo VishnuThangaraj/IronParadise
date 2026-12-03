@@ -29,7 +29,7 @@ const MemberList = () => {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [viewMode, setViewMode] = useState<string>("list");
+  const [viewMode, setViewMode] = useState<string>("grid");
 
   // Delete modal state
   const [openDeleteModal, setOpenDeleteModal] = useState(false);

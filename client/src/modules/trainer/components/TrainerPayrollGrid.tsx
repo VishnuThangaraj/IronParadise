@@ -1,8 +1,10 @@
+import { useMemo, useState } from "react";
 import { LuIndianRupee, LuCreditCard, LuReceipt, LuClock } from "react-icons/lu";
 
 import Container from "@/shared/components/ui/containers/Container";
 import Button from "@/shared/components/ui/buttons/Button";
 import Chip from "@/shared/components/ui/chip/Chip";
+import Pagination from "@/shared/components/ui/pagination/Pagination";
 import { getDeterministicGradient } from "@/shared/utils/gradient-colors";
 import type { Trainer } from "../types/trainer.types";
 
@@ -28,19 +30,30 @@ const getStatusChip = (status?: string) => {
   }
 };
 
+const PAGE_SIZE = 9;
+
 const TrainerPayrollGrid = ({
   trainers = [],
   loading = false,
   onPay,
   onViewReceipts,
 }: TrainerPayrollGridProps) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(trainers.length / PAGE_SIZE));
+  const activePage = Math.min(currentPage, totalPages);
+
+  const paginatedTrainers = useMemo(() => {
+    const start = (activePage - 1) * PAGE_SIZE;
+    return trainers.slice(start, start + PAGE_SIZE);
+  }, [trainers, activePage]);
+
   if (loading && trainers.length === 0) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
-            className="h-64 rounded-3xl bg-slate-100 dark:bg-slate-800/40 animate-pulse border border-slate-200/50 dark:border-white/5"
+            className="h-64 rounded-2xl bg-slate-100 dark:bg-slate-800/40 animate-pulse border border-slate-200/50 dark:border-white/5"
           />
         ))}
       </div>
@@ -66,8 +79,9 @@ const TrainerPayrollGrid = ({
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
-      {trainers.map((trainer) => {
+    <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
+        {paginatedTrainers.map((trainer) => {
         const salary = Number(trainer.salary) || 0;
         const paid = Number(trainer.amountPaid) || 0;
         const due =
@@ -82,7 +96,7 @@ const TrainerPayrollGrid = ({
           <Container
             key={trainer.userId || trainer._id}
             variant="secondary"
-            className="w-full! max-w-none! mx-0! p-5! rounded-3xl! flex-col justify-between gap-4 shadow-xs hover:shadow-lg transition-all duration-300"
+            className="w-full! max-w-none! mx-0! p-5! rounded-2xl! flex-col justify-between gap-4 shadow-xs hover:shadow-lg transition-all duration-300"
           >
             {/* Header: Avatar, Name, ID & Status Badge */}
             <div className="flex items-start justify-between gap-3">
@@ -191,7 +205,7 @@ const TrainerPayrollGrid = ({
             {/* Bottom Actions */}
             <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-white/10">
               <Button
-                variant={isPaid ? "secondary" : "primary"}
+                variant={isPaid ? "secondary" : "plainGreen"}
                 size="sm"
                 type="button"
                 disabled={isPaid}
@@ -219,6 +233,15 @@ const TrainerPayrollGrid = ({
           </Container>
         );
       })}
+      </div>
+
+      <Pagination
+        currentPage={activePage}
+        totalItems={trainers.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setCurrentPage}
+        itemLabel="trainers"
+      />
     </div>
   );
 };

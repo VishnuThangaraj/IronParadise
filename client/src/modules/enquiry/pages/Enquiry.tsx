@@ -40,7 +40,7 @@ const Enquiry = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState("all");
-  const [viewMode, setViewMode] = useState<string>("list");
+  const [viewMode, setViewMode] = useState<string>("grid");
 
   // Modal states
   const [selectedEnquiry, setSelectedEnquiry] = useState<EnquiryData | null>(

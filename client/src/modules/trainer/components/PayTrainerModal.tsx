@@ -263,7 +263,7 @@ const PayTrainerForm = ({ trainer, onClose, onSuccess }: PayTrainerFormProps) =>
             Cancel
           </Button>
           <Button
-            variant="primary"
+            variant="black"
             size="sm"
             type="submit"
             loading={isSubmitting}

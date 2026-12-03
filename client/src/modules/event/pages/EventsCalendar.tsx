@@ -205,6 +205,7 @@ const EventsCalendar = () => {
         {/* Left Side: Monthly Calendar Card */}
         <div className="w-full lg:w-[70%]">
           <CalendarView
+            className="rounded-2xl!"
             month={currentMonth}
             year={currentYear}
             events={events}
@@ -231,7 +232,7 @@ const EventsCalendar = () => {
         {/* Right Side: Schedule for Selected Day Sidebar */}
         <div className="w-full lg:w-[30%] lg:relative">
           <Container
-            className="flex flex-col w-full lg:absolute lg:inset-0 p-6! gap-4 justify-start overflow-hidden"
+            className="flex flex-col w-full lg:absolute lg:inset-0 p-6! gap-4 justify-start overflow-hidden rounded-2xl!"
             variant="secondary"
           >
           {/* Header Row */}
@@ -452,7 +453,7 @@ const EventsCalendar = () => {
           },
         }}
       >
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95%] max-w-118 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-2xl outline-none p-6 sm:p-7 text-slate-800 dark:text-slate-100">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95%] max-w-118 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-2xl outline-none p-6 sm:p-7 text-slate-800 dark:text-slate-100">
           {eventToView &&
             (() => {
               const viewVisConfig =

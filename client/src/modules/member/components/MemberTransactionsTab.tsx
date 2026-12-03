@@ -4,7 +4,6 @@ import {
   LuIndianRupee,
   LuCreditCard,
   LuFilter,
-  LuRefreshCw,
   LuCalendar,
 } from "react-icons/lu";
 
@@ -12,7 +11,7 @@ import Container from "@/shared/components/ui/containers/Container";
 import SearchBar from "@/shared/components/ui/search/SearchBar";
 import SelectDropdown from "@/shared/components/ui/dropdown/SelectDropdown";
 import DataTable from "@/shared/components/ui/table/DataTable";
-import { KPICard } from "@/shared/components/ui/kpi/KPICard";
+import { KPIGrid, KPICard } from "@/shared/components/ui/kpi";
 
 import useMemberTransactions from "../hooks/use-member-transactions";
 import getMemberTransactionsColumns from "../constants/member-transactions.columns";
@@ -31,27 +30,18 @@ export const MemberTransactionsTab = () => {
   const {
     receipts,
     isLoading,
-    refetch,
     searchQuery,
     setSearchQuery,
     paymentMethodFilter,
     setPaymentMethodFilter,
     monthFilter,
     setMonthFilter,
-    paymentMonths,
     metrics,
     selectedReceipt,
     invoiceModalOpen,
     handleOpenInvoice,
     handleCloseInvoice,
   } = useMemberTransactions();
-
-  const monthOptions = useMemo(() => {
-    return [
-      { value: "all", label: "All Payment Cycles" },
-      ...paymentMonths.map((m) => ({ value: m, label: m })),
-    ];
-  }, [paymentMonths]);
 
   const columns = useMemo(
     () =>
@@ -64,112 +54,100 @@ export const MemberTransactionsTab = () => {
   return (
     <div className="flex flex-col gap-6 w-full">
       {/* 1. Transaction Metric Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+      <KPIGrid columns={4}>
         {/* Total Collected */}
         <KPICard
           title="Total Fee Receipts"
-          value={`₹${metrics.totalCollected.toLocaleString("en-IN")}`}
-          subtitle={`${metrics.count} total invoices`}
-          change="Lifetime collections"
-          icon={<LuIndianRupee className="w-4 h-4" />}
+          value={isLoading ? "..." : `₹${metrics.totalCollected.toLocaleString("en-IN")}`}
+          icon={LuIndianRupee}
           color="emerald"
         />
 
         {/* UPI Payments */}
         <KPICard
           title="UPI / Digital Mode"
-          value={`₹${metrics.upiTotal.toLocaleString("en-IN")}`}
-          subtitle="QR & virtual handles"
-          change="Instant settlement"
-          icon={<LuCreditCard className="w-4 h-4" />}
+          value={isLoading ? "..." : `₹${metrics.upiTotal.toLocaleString("en-IN")}`}
+          icon={LuCreditCard}
           color="indigo"
         />
 
         {/* Bank Transfers */}
         <KPICard
           title="Bank / NEFT / IMPS"
-          value={`₹${metrics.bankTransferTotal.toLocaleString("en-IN")}`}
-          subtitle="Account transfers"
-          change="Verified credits"
-          icon={<LuReceipt className="w-4 h-4" />}
+          value={isLoading ? "..." : `₹${metrics.bankTransferTotal.toLocaleString("en-IN")}`}
+          icon={LuReceipt}
           color="amber"
         />
 
         {/* Cash / POS Cards */}
         <KPICard
           title="Cash & POS Payments"
-          value={`₹${metrics.cashCardTotal.toLocaleString("en-IN")}`}
-          subtitle="Front desk desk collection"
-          change="Counter settlements"
-          icon={<LuCalendar className="w-4 h-4" />}
+          value={isLoading ? "..." : `₹${metrics.cashCardTotal.toLocaleString("en-IN")}`}
+          icon={LuCalendar}
           color="blue"
         />
-      </div>
+      </KPIGrid>
 
       {/* 2. Search and Filter Toolbar */}
       <Container
         variant="secondary"
-        className="w-full! max-w-full! mx-0! flex flex-col sm:flex-row justify-between items-stretch sm:items-center p-3.5! sm:p-3! rounded-2xl! shadow-xs gap-3 relative! z-30! overflow-visible!"
+        className="w-full! max-w-full! mx-0! flex flex-col md:flex-row justify-between items-stretch md:items-center p-3.5! sm:p-3! gap-3.5 rounded-2xl! shadow-xs relative! z-30! overflow-visible!"
       >
-        <div className="w-full sm:max-w-md">
+        <div className="flex-1 min-w-0">
           <SearchBar
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onClear={() => setSearchQuery("")}
             placeholder="Search by receipt ID, member name, ref, or plan..."
+            containerClassName="w-full! md:w-[368px]!"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-          {/* Payment Method filter */}
-          <div className="w-full sm:w-44">
-            <SelectDropdown
-              value={paymentMethodFilter}
-              onChange={setPaymentMethodFilter}
-              options={paymentMethodOptions}
-              icon={<LuFilter className="w-4 h-4" />}
-              placeholder="Payment Mode"
+        <div className="flex flex-wrap items-center gap-3 justify-end">
+          {/* Payment Month & Year Picker */}
+          <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-100/90 dark:bg-slate-800/90 backdrop-blur-md hover:border-slate-300 dark:hover:border-slate-600 transition-all text-xs font-semibold text-slate-800 dark:text-slate-100 shadow-xs h-9">
+            <LuCalendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <input
+              type="month"
+              value={monthFilter === "all" ? "" : monthFilter}
+              onChange={(e) => setMonthFilter(e.target.value || "all")}
+              className="bg-transparent text-slate-700 dark:text-slate-200 text-xs font-medium outline-hidden cursor-pointer"
+              aria-label="Filter by payment month and year"
             />
+            {monthFilter !== "all" && (
+              <button
+                type="button"
+                onClick={() => setMonthFilter("all")}
+                className="text-[10px] font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-1 cursor-pointer"
+              >
+                Clear
+              </button>
+            )}
           </div>
 
-          {/* Payment Month filter */}
-          {paymentMonths.length > 0 && (
-            <div className="w-full sm:w-44">
-              <SelectDropdown
-                value={monthFilter}
-                onChange={setMonthFilter}
-                options={monthOptions}
-                icon={<LuCalendar className="w-4 h-4" />}
-                placeholder="Billing Cycle"
-              />
-            </div>
-          )}
-
-          {/* Refresh button */}
-          <button
-            type="button"
-            onClick={() => refetch()}
-            className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer shadow-2xs active:scale-95 shrink-0"
-            aria-label="Refresh receipts"
-            title="Refresh receipts"
-          >
-            <LuRefreshCw
-              className={`w-4 h-4 ${isLoading ? "animate-spin text-indigo-600" : ""}`}
-            />
-          </button>
+          {/* Payment Method filter */}
+          <SelectDropdown
+            value={paymentMethodFilter}
+            onChange={setPaymentMethodFilter}
+            options={paymentMethodOptions}
+            icon={<LuFilter className="w-4 h-4" />}
+            placeholder="Payment Mode"
+          />
         </div>
       </Container>
 
       {/* 3. Data Table */}
       <Container
         variant="secondary"
-        className="w-full! max-w-full! mx-0! p-0! rounded-3xl! overflow-hidden shadow-xs border border-slate-200/80 dark:border-slate-800"
+        className="w-full! max-w-full! p-0! overflow-hidden rounded-2xl! flex-col shadow-xs"
       >
         <DataTable<any>
           rows={receipts}
           columns={columns}
           loading={isLoading}
           getRowId={(row) => row._id || row.receiptNumber}
+          className="border-none! rounded-none! shadow-none! bg-transparent!"
+          height={560}
           disableRowSelectionOnClick
         />
       </Container>

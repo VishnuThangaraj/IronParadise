@@ -26,8 +26,36 @@ export interface EnquiryReplyMailOptions {
   originalMessage?: string | undefined;
 }
 
+export interface BroadcastMailOptions {
+  to: string;
+  fullName?: string | undefined;
+  subject: string;
+  htmlContent: string;
+}
+
+function extractEmailAddress(address: string): string {
+  const match = address.match(/<([^>]+)>/);
+  return (match?.[1] ?? address).trim();
+}
+
+function wrapBase64(input: string): string {
+  const b64 = Buffer.from(input, "utf8").toString("base64");
+  return b64.match(/.{1,76}/g)?.join("\r\n") ?? b64;
+}
+
+function stripHtml(html: string): string {
+  return html
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<\/(p|div|h[1-6]|li|tr|br)\s*>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 /**
- * Sends a raw SMTP email using Node.js built-in net/tls.
+ * Sends a raw SMTP email using Node.js built-in net/tls (with STARTTLS support).
  */
 async function sendRawSmtpEmail({
   host,
@@ -53,74 +81,134 @@ async function sendRawSmtpEmail({
   html?: string | undefined;
 }): Promise<boolean> {
   return new Promise((resolve, reject) => {
-    let socket: net.Socket;
+    const envelopeFrom = extractEmailAddress(from);
+    const envelopeTo = extractEmailAddress(to);
+    const useImplicitTls = secure || port === 465;
 
-    const onConnect = () => {
-      let state = 0;
-      let buffer = "";
+    let socket: net.Socket | tls.TLSSocket;
+    let isTls = useImplicitTls;
+    let state = 0;
+    let buffer = "";
+    let ehloCapabilities = "";
+    let settled = false;
 
-      const send = (cmd: string) => {
-        socket.write(cmd + "\r\n");
-      };
+    const finishResolve = () => {
+      if (settled) return;
+      settled = true;
+      resolve(true);
+    };
 
-      socket.on("data", (chunk) => {
-        buffer += chunk.toString();
+    const finishReject = (err: Error) => {
+      if (settled) return;
+      settled = true;
+      if (socket && !socket.destroyed) {
+        socket.destroy();
+      }
+      reject(err);
+    };
+
+    const send = (cmd: string) => {
+      socket.write(cmd + "\r\n");
+    };
+
+    const attachSocketHandlers = (activeSocket: net.Socket | tls.TLSSocket) => {
+      activeSocket.setTimeout(15000, () => {
+        finishReject(new Error("SMTP connection timed out"));
+      });
+
+      activeSocket.on("error", (err) => {
+        finishReject(err instanceof Error ? err : new Error(String(err)));
+      });
+
+      activeSocket.on("data", (chunk) => {
+        buffer += chunk.toString("utf8");
         const lines = buffer.split("\r\n");
         buffer = lines.pop() ?? "";
 
         for (const line of lines) {
+          if (!line) continue;
           const code = parseInt(line.substring(0, 3), 10);
+          if (state === 1) {
+            ehloCapabilities += line + "\n";
+          }
           if (line.charAt(3) === "-") continue; // multiline response continuation
 
           if (state === 0 && code === 220) {
             state = 1;
+            ehloCapabilities = "";
             send("EHLO localhost");
           } else if (state === 1 && code === 250) {
-            if (user && pass) {
+            if (!isTls && /STARTTLS/i.test(ehloCapabilities)) {
+              state = 10;
+              send("STARTTLS");
+            } else if (user && pass) {
               state = 2;
               send("AUTH LOGIN");
             } else {
-              state = 4;
-              send(`MAIL FROM:<${from}>`);
+              state = 5;
+              send(`MAIL FROM:<${envelopeFrom}>`);
             }
+          } else if (state === 10 && code === 220) {
+            activeSocket.removeAllListeners("data");
+            activeSocket.removeAllListeners("error");
+            activeSocket.removeAllListeners("timeout");
+            buffer = "";
+
+            const tlsSocket = tls.connect(
+              {
+                socket: activeSocket,
+                servername: host,
+                minVersion: "TLSv1.2",
+              },
+              () => {
+                isTls = true;
+                state = 1;
+                ehloCapabilities = "";
+                send("EHLO localhost");
+              },
+            );
+            socket = tlsSocket;
+            attachSocketHandlers(tlsSocket);
+            return;
           } else if (state === 2 && code === 334) {
             state = 3;
-            send(Buffer.from(user ?? "").toString("base64"));
+            send(Buffer.from(user ?? "", "utf8").toString("base64"));
           } else if (state === 3 && code === 334) {
             state = 4;
-            send(Buffer.from(pass ?? "").toString("base64"));
+            send(Buffer.from(pass ?? "", "utf8").toString("base64"));
           } else if (state === 4 && (code === 235 || code === 250)) {
             state = 5;
-            send(`MAIL FROM:<${from}>`);
+            send(`MAIL FROM:<${envelopeFrom}>`);
           } else if (state === 5 && code === 250) {
             state = 6;
-            send(`RCPT TO:<${to}>`);
+            send(`RCPT TO:<${envelopeTo}>`);
           } else if (state === 6 && code === 250) {
             state = 7;
             send("DATA");
           } else if (state === 7 && code === 354) {
             state = 8;
-            const boundary = "----=_Part_" + Date.now();
+            const boundary = "----=_Part_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+            const encodedSubject = `=?UTF-8?B?${Buffer.from(subject, "utf8").toString("base64")}?=`;
             const mimeMessage = [
               `From: ${from}`,
               `To: ${to}`,
-              `Subject: ${subject}`,
+              `Subject: ${encodedSubject}`,
               "MIME-Version: 1.0",
               `Content-Type: multipart/alternative; boundary="${boundary}"`,
               "",
               `--${boundary}`,
               "Content-Type: text/plain; charset=utf-8",
-              "Content-Transfer-Encoding: 7bit",
+              "Content-Transfer-Encoding: base64",
               "",
-              text,
+              wrapBase64(text),
               "",
               ...(html
                 ? [
                     `--${boundary}`,
                     "Content-Type: text/html; charset=utf-8",
-                    "Content-Transfer-Encoding: 7bit",
+                    "Content-Transfer-Encoding: base64",
                     "",
-                    html,
+                    wrapBase64(html),
                     "",
                   ]
                 : []),
@@ -133,29 +221,21 @@ async function sendRawSmtpEmail({
             send("QUIT");
           } else if (state === 9 && code === 221) {
             socket.end();
-            resolve(true);
+            finishResolve();
           } else if (code >= 400) {
-            socket.end();
-            reject(new Error(`SMTP error ${code}: ${line}`));
+            finishReject(new Error(`SMTP error ${code}: ${line}`));
           }
         }
       });
     };
 
-    if (secure || port === 465) {
-      socket = tls.connect({ host, port, minVersion: "TLSv1.2" }, onConnect);
+    if (useImplicitTls) {
+      socket = tls.connect({ host, port, servername: host, minVersion: "TLSv1.2" });
     } else {
-      socket = net.connect({ host, port }, onConnect);
+      socket = net.connect({ host, port });
     }
 
-    socket.setTimeout(15000, () => {
-      socket.destroy();
-      reject(new Error("SMTP connection timed out"));
-    });
-
-    socket.on("error", (err) => {
-      reject(err);
-    });
+    attachSocketHandlers(socket);
   });
 }
 
@@ -210,6 +290,9 @@ export async function sendEmail({
       return true;
     } catch (error) {
       console.error("[MailService] Failed to send email via Resend:", error);
+      if (!smtpHost) {
+        throw error;
+      }
     }
   }
 
@@ -233,11 +316,12 @@ export async function sendEmail({
       return true;
     } catch (error) {
       console.error("[MailService] Failed to send email via SMTP:", error);
+      throw error;
     }
   }
 
-  // 3. Fallback in development
-  console.log(`Email sent to ${to}`);
+  // 3. Fallback in development (only when neither Resend nor SMTP is configured)
+  console.log(`[MailService Dev Fallback] Email to ${to} | Subject: ${subject}`);
 
   return true;
 }
@@ -362,5 +446,45 @@ export async function sendEnquiryReplyEmail({
     subject: emailSubject,
     text: textContent,
     html: htmlContent,
+  });
+}
+
+/**
+ * Sends a broadcast announcement email wrapped in the IronParadise system template.
+ */
+export async function sendBroadcastEmail({
+  to,
+  fullName,
+  subject,
+  htmlContent,
+}: BroadcastMailOptions): Promise<boolean> {
+  const plainBody = stripHtml(htmlContent) || subject;
+  const textContent = fullName
+    ? `Hello ${fullName},\n\n${plainBody}\n\nBest regards,\nIronParadise Fitness`
+    : `${plainBody}\n\nBest regards,\nIronParadise Fitness`;
+
+  const wrappedHtml = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);">
+      <div style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); padding: 32px 24px; text-align: center; color: #ffffff;">
+        <h1 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">IronParadise</h1>
+        <p style="margin: 6px 0 0; font-size: 14px; opacity: 0.9;">Community Announcement</p>
+      </div>
+      <div style="padding: 32px 24px; color: #334155; line-height: 1.6;">
+        ${fullName ? `<p style="margin-top: 0; font-size: 16px;">Hello <strong>${fullName}</strong>,</p>` : ""}
+        <div style="font-size: 15px; color: #334155;">
+          ${htmlContent}
+        </div>
+      </div>
+      <div style="background-color: #f1f5f9; padding: 18px 24px; text-align: center; font-size: 12px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
+        © ${new Date().getFullYear()} IronParadise Fitness. All rights reserved.
+      </div>
+    </div>
+  `;
+
+  return await sendEmail({
+    to,
+    subject,
+    text: textContent,
+    html: wrappedHtml,
   });
 }

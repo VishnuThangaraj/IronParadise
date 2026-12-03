@@ -85,7 +85,7 @@ const SelectDropdown = ({
             transition={{ duration: 0.15, ease: "easeOut" }}
             className={`absolute ${
               isFullWidth ? "w-full left-0 min-w-48" : "right-0 w-48"
-            } mt-2 max-h-60 overflow-y-auto bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800/90 rounded-2xl shadow-xl p-1.5 z-950 backdrop-blur-xl origin-top text-slate-800 dark:text-slate-100 space-y-0.5`}
+            } mt-2 max-h-60 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800/90 rounded-2xl shadow-xl p-1.5 z-950 backdrop-blur-xl origin-top text-slate-800 dark:text-slate-100 space-y-0.5`}
           >
             {options.map((option) => {
               const isSelected = option.value === value;

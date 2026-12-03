@@ -377,7 +377,7 @@ export const TrainerAssignedMembers = () => {
         ) : filteredMembers.length === 0 ? (
           <Container
             variant="secondary"
-            className="w-full! max-w-full! mx-0! p-12 text-center rounded-3xl border-dashed border-2 border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center gap-3"
+            className="w-full! max-w-full! mx-0! p-12 text-center rounded-2xl border-dashed border-2 border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center gap-3"
           >
             <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 flex items-center justify-center text-2xl">
               <LuUsers />

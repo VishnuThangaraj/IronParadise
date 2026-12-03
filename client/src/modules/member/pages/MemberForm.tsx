@@ -219,7 +219,7 @@ const MemberFormInner = ({
     >
       <Container
         variant="secondary"
-        className="w-full! rounded-3xl! p-6 sm:p-8 md:p-10 flex flex-col gap-8 shadow-xl relative overflow-hidden"
+        className="w-full! rounded-2xl! p-6 sm:p-8 md:p-10 flex flex-col gap-8 shadow-xl relative overflow-hidden"
       >
         <fieldset disabled={isSubmitting} className="contents">
           {/* Tab Header Selector matching TrainerForm design */}
@@ -953,7 +953,7 @@ const MemberForm = () => {
       {isEditMode && isError ? (
         <Container
           variant="secondary"
-          className="rounded-3xl! p-12 flex flex-col items-center justify-center gap-4 min-h-90 text-center"
+          className="rounded-2xl! p-12 flex flex-col items-center justify-center gap-4 min-h-90 text-center"
         >
           <div className="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center">
             <LuShieldAlert size={24} />
@@ -982,7 +982,7 @@ const MemberForm = () => {
       ) : isEditMode && isLoading ? (
         <Container
           variant="secondary"
-          className="rounded-3xl! p-12 flex flex-col items-center justify-center gap-4 min-h-90"
+          className="rounded-2xl! p-12 flex flex-col items-center justify-center gap-4 min-h-90"
         >
           <div className="w-10 h-10 border-3 border-indigo-600 dark:border-indigo-400 border-t-transparent rounded-full animate-spin" />
           <p className="text-sm font-medium text-slate-500 dark:text-slate-400">

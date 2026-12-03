@@ -320,7 +320,7 @@ const WorkoutPlanForm = () => {
       {isEditMode && planLoading && !currentWorkoutPlan ? (
         <Container
           variant="secondary"
-          className="rounded-3xl! p-12 flex flex-col items-center justify-center gap-4 min-h-90"
+          className="rounded-2xl! p-12 flex flex-col items-center justify-center gap-4 min-h-90"
         >
           <div className="w-10 h-10 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin" />
           <p className="text-sm font-medium text-slate-500 dark:text-slate-400">

@@ -44,7 +44,7 @@ export const TrainerDashboard = ({ overview }: TrainerDashboardProps) => {
       {/* Hero Trainer Profile Banner */}
       <Container
         variant="secondary"
-        className="w-full! max-w-full! mx-0! p-6! sm:p-8! rounded-3xl! border-indigo-200/50! dark:border-indigo-900/30! bg-linear-to-br from-white via-indigo-50/20 to-slate-50 dark:from-slate-900 dark:via-indigo-950/20 dark:to-slate-900/80 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+        className="w-full! max-w-full! mx-0! p-6! sm:p-8! rounded-2xl! border-indigo-200/50! dark:border-indigo-900/30! bg-linear-to-br from-white via-indigo-50/20 to-slate-50 dark:from-slate-900 dark:via-indigo-950/20 dark:to-slate-900/80 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
       >
         <div className="flex items-center gap-4 sm:gap-6">
           <div className="relative shrink-0">

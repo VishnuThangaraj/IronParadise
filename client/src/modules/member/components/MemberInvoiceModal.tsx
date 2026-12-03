@@ -1,13 +1,10 @@
 import { Modal } from "@mui/material";
 import {
   LuPrinter,
-  LuX,
   LuReceipt,
   LuCreditCard,
   LuUser,
   LuBadgeCheck,
-  LuCheck,
-  LuCrown,
 } from "react-icons/lu";
 
 import Button from "@/shared/components/ui/buttons/Button";
@@ -103,7 +100,59 @@ export const MemberInvoiceModal = ({
   const amount = Number(receipt.amountPaid) || 0;
 
   const handlePrint = () => {
-    window.print();
+    const printEl = document.getElementById("printable-member-invoice");
+    if (!printEl) {
+      window.print();
+      return;
+    }
+
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow?.document;
+    if (!doc || !iframe.contentWindow) {
+      document.body.removeChild(iframe);
+      window.print();
+      return;
+    }
+
+    const styles = Array.from(
+      document.querySelectorAll('style, link[rel="stylesheet"]'),
+    )
+      .map((el) => el.outerHTML)
+      .join("\n");
+
+    doc.open();
+    doc.write(`<!doctype html>
+      <html>
+        <head>
+          <title>Invoice - ${receipt.receiptNumber}</title>
+          ${styles}
+          <style>
+            @page { size: auto; margin: 12mm; }
+            body { background: #ffffff !important; color: #0f172a !important; margin: 0; padding: 0; }
+            #printable-member-invoice { border: none !important; box-shadow: none !important; padding: 0 !important; }
+          </style>
+        </head>
+        <body>${printEl.outerHTML}</body>
+      </html>`);
+    doc.close();
+
+    iframe.onload = () => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+      setTimeout(() => {
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
+      }, 1000);
+    };
   };
 
   return (
@@ -119,19 +168,21 @@ export const MemberInvoiceModal = ({
         },
       }}
     >
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95%] max-w-2xl max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl outline-none overflow-hidden transition-colors duration-200">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95%] max-w-2xl max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl outline-none overflow-hidden transition-colors duration-200">
         {/* On-screen Action Toolbar (Hidden during print) */}
         <div className="no-print flex items-center justify-between p-4 px-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 shrink-0">
-          <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-            <LuReceipt className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+          <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+            <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-500/25 text-indigo-600 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-400/35 flex items-center justify-center shrink-0">
+              <LuReceipt className="w-4 h-4" />
+            </div>
             <span className="font-bold text-sm">
-              Official Membership Invoice Preview
+              Membership Fee Receipt / Invoice Preview
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             <Button
-              variant="primary"
+              variant="black"
               size="sm"
               type="button"
               onClick={handlePrint}
@@ -140,22 +191,13 @@ export const MemberInvoiceModal = ({
               <LuPrinter className="w-4 h-4" />
               <span>Print Invoice</span>
             </Button>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
-              aria-label="Close"
-            >
-              <LuX className="w-5 h-5" />
-            </button>
           </div>
         </div>
 
         {/* Scrollable Printable Invoice Content */}
-        <div className="p-6 sm:p-8 overflow-y-auto flex-1 bg-white text-slate-800 select-text">
+        <div className="p-6 sm:p-8 overflow-y-auto flex-1 bg-white text-slate-800 select-text [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           <div
-            id="printable-trainer-invoice"
+            id="printable-member-invoice"
             className="w-full bg-white text-slate-900 p-6 sm:p-8 border border-slate-200 rounded-2xl shadow-xs space-y-6"
           >
             {/* Header: Brand, Title, and Invoice Number */}
@@ -183,13 +225,7 @@ export const MemberInvoiceModal = ({
               </div>
 
               {/* Receipt / Invoice Identifier */}
-              <div className="sm:text-right shrink-0">
-                <span className="inline-block px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-300 rounded-full text-xs font-bold uppercase tracking-wider mb-1.5">
-                  <span className="inline-flex items-center gap-1">
-                    <LuCheck className="w-3.5 h-3.5" />
-                    PAYMENT CONFIRMED
-                  </span>
-                </span>
+              <div className="sm:text-right shrink-0 space-y-1">
                 <div className="flex items-center sm:justify-end gap-1.5 font-mono text-base font-extrabold text-slate-900">
                   <span className="text-slate-500 font-sans text-xs font-semibold uppercase">
                     Invoice ID:
@@ -208,7 +244,7 @@ export const MemberInvoiceModal = ({
               <div className="space-y-1.5">
                 <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1">
                   <LuUser className="w-3.5 h-3.5 text-indigo-600" />
-                  BILLED TO / MEMBER
+                  BILLED TO / MEMBER NAME
                 </span>
                 <div className="text-sm font-extrabold text-slate-900">
                   {memberName}
@@ -216,126 +252,153 @@ export const MemberInvoiceModal = ({
                 <div className="font-mono text-slate-600 font-semibold">
                   Member ID: {receipt.userId}
                 </div>
-                <div className="text-slate-600">Email: {memberEmail}</div>
-                <div className="text-slate-600">Contact: {memberPhone}</div>
+                <div className="text-slate-600">Plan: {planTitle}</div>
+                <div className="text-slate-500">
+                  {memberEmail} {memberPhone !== "—" ? `• ${memberPhone}` : ""}
+                </div>
               </div>
 
               {/* Right Column: Payment Details */}
-              <div className="space-y-1.5 sm:text-right">
-                <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center sm:justify-end gap-1">
-                  <LuCreditCard className="w-3.5 h-3.5 text-emerald-600" />
-                  TRANSACTION PARTICULARS
+              <div className="space-y-2 sm:border-l sm:border-slate-200 sm:pl-6">
+                <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                  <LuCreditCard className="w-3.5 h-3.5 text-indigo-600" />
+                  PAYMENT PARTICULARS
                 </span>
-                <div className="text-xs font-bold text-slate-800">
-                  Mode:{" "}
-                  <span className="font-mono text-indigo-600">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500">Payment Ref:</span>
+                  <span className="font-mono font-bold text-slate-900">
+                    {receipt.paymentId}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500">Payment Mode:</span>
+                  <span className="font-bold text-indigo-700 uppercase bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 text-[11px]">
                     {receipt.paymentMethod}
                   </span>
                 </div>
-                <div className="font-mono text-slate-600">
-                  Payment Ref: {receipt.paymentId}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500">Reference / Txn:</span>
+                  <span className="font-mono font-medium text-slate-700 truncate">
+                    {receipt.referenceNumber || "N/A"}
+                  </span>
                 </div>
-                {receipt.referenceNumber && (
-                  <div className="font-mono text-slate-600 text-[11px]">
-                    UTR / Txn: {receipt.referenceNumber}
-                  </div>
-                )}
-                {receipt.remarks && (
-                  <div className="text-slate-500 italic text-[11px]">
-                    Remarks: &ldquo;{receipt.remarks}&rdquo;
-                  </div>
-                )}
               </div>
             </div>
 
             {/* Line Items Table */}
-            <div className="border border-slate-200 rounded-xl overflow-hidden">
+            <div className="overflow-hidden border border-slate-200 rounded-xl">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-slate-100/80 border-b border-slate-200 font-bold text-slate-600 uppercase text-[10px] tracking-wider">
-                    <th className="py-2.5 px-4">Item & Description</th>
-                    <th className="py-2.5 px-4">Category</th>
-                    <th className="py-2.5 px-4 text-right">Amount (INR)</th>
+                  <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-700 uppercase tracking-wider text-[11px] font-bold">
+                    <th className="p-3 w-12 text-center">#</th>
+                    <th className="p-3">Invoice & Member Details</th>
+                    <th className="p-3">Category</th>
+                    <th className="p-3 text-right">Net Amount</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-200">
                   <tr>
-                    <td className="py-3 px-4 font-semibold text-slate-900">
-                      <div className="flex items-center gap-1.5">
-                        <LuCrown className="w-3.5 h-3.5 text-indigo-600" />
-                        <span>{planTitle}</span>
-                      </div>
-                      <span className="text-[11px] text-slate-500 font-normal block pl-5">
-                        Gym facility access, training equipment, and locker
-                        privileges
-                      </span>
+                    <td className="p-3 text-center font-mono text-slate-400">
+                      01
                     </td>
-                    <td className="py-3 px-4 text-slate-600 font-mono">
+                    <td className="p-3">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="font-bold text-slate-900 text-xs">
+                          {memberName} — {planTitle}
+                        </span>
+                        <div className="flex items-center gap-2 text-[11px] text-slate-500 font-mono">
+                          <span>
+                            Invoice ID:{" "}
+                            <strong className="text-slate-800">
+                              {receipt.receiptNumber}
+                            </strong>
+                          </span>
+                          <span>•</span>
+                          <span>
+                            Member ID:{" "}
+                            <strong className="text-slate-800">
+                              {receipt.userId}
+                            </strong>
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="p-3 font-semibold text-slate-700">
                       Membership Fee
                     </td>
-                    <td className="py-3 px-4 text-right font-mono font-bold text-slate-900">
+                    <td className="p-3 text-right font-mono font-bold text-slate-900 text-sm">
                       ₹{amount.toLocaleString("en-IN")}
                     </td>
                   </tr>
                 </tbody>
-                <tfoot>
-                  <tr className="border-t-2 border-slate-200 bg-slate-50/80 font-bold">
-                    <td
-                      colSpan={2}
-                      className="py-3 px-4 text-right uppercase text-slate-600"
-                    >
-                      Total Amount Received:
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono text-sm text-emerald-600">
-                      ₹{amount.toLocaleString("en-IN")}
-                    </td>
-                  </tr>
-                </tfoot>
               </table>
             </div>
 
-            {/* Amount in Words */}
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                AMOUNT IN WORDS
-              </span>
-              <span className="font-semibold text-slate-900 italic">
-                {numberToWordsINR(amount)}
-              </span>
+            {/* Amount in Words & Total Net Box */}
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-4 rounded-xl bg-slate-900 text-white">
+              <div className="space-y-0.5">
+                <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+                  AMOUNT IN WORDS
+                </span>
+                <p className="text-xs font-semibold text-slate-200 italic">
+                  {numberToWordsINR(amount)}
+                </p>
+              </div>
+
+              <div className="text-left sm:text-right shrink-0">
+                <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase block">
+                  TOTAL AMOUNT RECEIVED
+                </span>
+                <span className="text-2xl font-black font-mono text-emerald-400">
+                  ₹{amount.toLocaleString("en-IN")}
+                </span>
+              </div>
             </div>
 
-            {/* Signatures & Certification */}
-            <div className="grid grid-cols-2 gap-8 pt-8 border-t border-slate-200 text-xs">
-              <div className="space-y-1">
-                <span className="font-semibold text-slate-800 block">
-                  Iron Paradise Accounts Dept.
+            {/* Remarks if present */}
+            {receipt.remarks && (
+              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+                <span className="font-bold text-slate-700 block mb-0.5">
+                  Remarks / Notes:
                 </span>
-                <p className="text-[11px] text-slate-400">
-                  This document is an electronically verified fee receipt.
+                <p className="text-slate-600 italic">
+                  &ldquo;{receipt.remarks}&rdquo;
                 </p>
-                <div className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-600 font-bold pt-1">
-                  <LuBadgeCheck className="w-3.5 h-3.5" />
-                  AUTHENTICATED RECORD
+              </div>
+            )}
+
+            {/* Signatory & Official Verification Seal */}
+            <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-6">
+              {/* Official Seal Pill */}
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full border-2 border-indigo-600 text-indigo-700 flex items-center justify-center font-bold">
+                  <LuBadgeCheck className="w-6 h-6" />
+                </div>
+                <div className="text-[11px] text-slate-500 leading-tight">
+                  <span className="font-bold text-slate-800 block uppercase">
+                    Iron Paradise Verified
+                  </span>
+                  Digital receipt seal • System generated
                 </div>
               </div>
 
-              <div className="text-right space-y-1">
-                <div className="h-9 font-serif italic text-slate-400 text-sm flex items-end justify-end">
+              {/* Authorized Signatory Line */}
+              <div className="text-center sm:text-right">
+                <div className="font-serif italic text-sm text-slate-800 mb-1">
                   Authorized Signatory
                 </div>
-                <div className="border-t border-slate-300 pt-1 font-semibold text-slate-800">
-                  Gym Management Authority
-                </div>
-                <p className="text-[10px] text-slate-400">
-                  Chennai, Tamil Nadu, India
-                </p>
+                <div className="w-44 border-b border-slate-400 mb-1 mx-auto sm:ml-auto" />
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+                  Billing & Accounts Dept.
+                </span>
               </div>
             </div>
 
-            {/* Footer Disclaimer */}
-            <div className="pt-2 text-center text-[10px] text-slate-400 border-t border-slate-100">
-              Thank you for training at Iron Paradise. For billing queries,
-              contact billing@ironparadise.com.
+            {/* Small Footer Notice */}
+            <div className="text-center text-[10px] text-slate-400 pt-2 border-t border-slate-100">
+              This invoice is a computer-generated receipt and serves as
+              official proof of payment. For inquiries, contact
+              billing@ironparadise.com.
             </div>
           </div>
         </div>

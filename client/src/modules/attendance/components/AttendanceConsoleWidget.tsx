@@ -177,7 +177,7 @@ const AttendanceConsoleWidget = () => {
   return (
     <Container
       variant="secondary"
-      className="p-5 sm:p-6 flex flex-col gap-5 w-full h-full max-w-none"
+      className="p-5 sm:p-6 flex flex-col gap-5 w-full h-full max-w-none rounded-2xl!"
     >
       {/* 1. Header */}
       <div className="space-y-1">

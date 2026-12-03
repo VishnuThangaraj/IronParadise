@@ -80,7 +80,7 @@ const AttendanceCalendarView = ({
       {/* 2. Main Calendar Container */}
       <Container
         variant="secondary"
-        className="p-5 sm:p-6 flex flex-col gap-5 w-full max-w-none"
+        className="p-5 sm:p-6 flex flex-col gap-5 w-full max-w-none rounded-2xl!"
       >
         {/* 1. Header row above calendar */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 w-full mb-5">

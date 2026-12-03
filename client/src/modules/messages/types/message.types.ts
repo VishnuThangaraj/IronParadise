@@ -17,3 +17,22 @@ export interface UserDetailsResponse {
   message: string;
   data: UserDetails[];
 }
+
+export interface SendMessagePayload {
+  recipientIds: string[];
+  subject: string;
+  content: string;
+}
+
+export interface SendMessageResult {
+  messageId: string;
+  subject: string;
+  totalRecipients: number;
+  queued: boolean;
+}
+
+export interface SendMessageResponse {
+  success: boolean;
+  message: string;
+  data: SendMessageResult;
+}

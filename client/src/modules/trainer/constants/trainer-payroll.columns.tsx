@@ -179,7 +179,7 @@ export const getTrainerPayrollColumns = (
               className={`p-1.5 rounded-xl border transition-all duration-200 ${
                 isPaid
                   ? "text-slate-400 dark:text-slate-500 border-transparent opacity-50 cursor-not-allowed"
-                  : "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 border-indigo-200/80 dark:border-indigo-800/80 hover:bg-indigo-100 active:scale-90 cursor-pointer"
+                  : "text-white bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-500/80 dark:hover:bg-emerald-500 border-emerald-600/20 dark:border-emerald-400/30 active:scale-90 cursor-pointer"
               }`}
               aria-label="Process Payment"
             >

@@ -113,7 +113,7 @@ const WorkoutPlanDetails = () => {
       {/* Main Content Area */}
       <div className="flex justify-between gap-6 w-full">
         <div className="flex flex-col w-4/12 gap-6">
-          <Container variant="secondary" className="flex flex-col p-6!">
+          <Container variant="secondary" className="flex flex-col p-6! rounded-2xl!">
             <div className="flex items-center gap-2 pb-2 border-b border-slate-200/80 dark:border-white/10">
               <div
                 className={`w-8 h-8 rounded-xl ${getDeterministicGradient(

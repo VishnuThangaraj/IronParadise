@@ -108,11 +108,8 @@ export const useMemberTransactions = () => {
         if (!r.paymentDate) return false;
         const d = new Date(r.paymentDate);
         if (isNaN(d.getTime())) return false;
-        const m = d.toLocaleString("en-US", {
-          month: "short",
-          year: "numeric",
-        });
-        return m === monthFilter;
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        return ym === monthFilter;
       });
     }
 

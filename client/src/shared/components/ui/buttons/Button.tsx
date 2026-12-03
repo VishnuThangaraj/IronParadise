@@ -12,6 +12,7 @@ export type ButtonVariant =
   | "blue"
   | "sky"
   | "green"
+  | "plainGreen"
   | "green-dark"
   | "dark-green"
   | "yellow"
@@ -34,7 +35,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const primaryStyles =
-  "font-bold text-white bg-linear-to-r from-indigo-600 via-violet-600 to-purple-500 hover:from-indigo-500 hover:via-violet-500 hover:to-purple-400 shadow-md shadow-indigo-500/25 dark:shadow-lg dark:shadow-indigo-500/40";
+  "font-bold text-white dark:text-slate-900 bg-slate-900 dark:bg-slate-200 hover:bg-slate-800 dark:hover:bg-slate-300 shadow-md shadow-slate-900/20 dark:shadow-lg dark:shadow-white/10";
 
 const primaryLightStyles =
   "font-bold text-indigo-700 dark:text-indigo-300 bg-linear-to-r from-indigo-50/90 via-violet-50/90 to-purple-50/90 hover:from-indigo-100/90 hover:via-violet-100/90 hover:to-purple-100/90 dark:from-indigo-950/50 dark:via-violet-950/50 dark:to-purple-950/50 dark:hover:from-indigo-900/60 dark:hover:via-violet-900/60 dark:hover:to-purple-900/60 border border-indigo-200/80 dark:border-indigo-500/30 backdrop-blur-md shadow-xs shadow-indigo-500/10";
@@ -62,6 +63,9 @@ const greenStyles =
 
 const greenDarkStyles =
   "font-bold text-white bg-linear-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:via-teal-500 hover:to-emerald-500 shadow-md shadow-emerald-600/25 dark:shadow-lg dark:shadow-emerald-600/40";
+
+const plainGreenStyles =
+  "font-bold text-white bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-500/80 dark:hover:bg-emerald-500 border border-emerald-600/20 dark:border-emerald-400/30 shadow-sm shadow-emerald-500/20 dark:shadow-emerald-950/30";
 
 const yellowStyles =
   "font-bold text-yellow-600 dark:text-yellow-400 bg-white/50 dark:bg-yellow-500/10 hover:bg-yellow-50/70 dark:hover:bg-yellow-500/20 border border-yellow-200 dark:border-yellow-500/30 backdrop-blur-md shadow-sm";
@@ -95,6 +99,7 @@ const variantStylesMap: Record<ButtonVariant, string> = {
   blue: blueStyles,
   sky: skyStyles,
   green: greenStyles,
+  plainGreen: plainGreenStyles,
   "green-dark": greenDarkStyles,
   "dark-green": greenDarkStyles,
   yellow: yellowStyles,
