@@ -1,5 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { FiSun, FiMoon, FiUsers, FiMessageSquare } from "react-icons/fi";
+import { type AppDispatch } from "@/app/store";
+import { ping } from "@/shared/api/connectionAPI";
+import { setOnline } from "@/shared/redux/server-status/serverStatusSlice";
+import { selectIsOnline } from "@/shared/redux/server-status/serverStatusSelector";
 
 import { loginBg } from "@/modules/auth/assets";
 import logoDark from "@/shared/assets/images/logo-dark.webp";
@@ -22,6 +27,11 @@ import {
   DemoCredentialsTag,
   type DemoCredential,
 } from "../components/DemoCredentialsTag";
+import ServerWakeModal, {
+  type ServerWakeStatus,
+} from "../components/ServerWakeModal";
+
+let hasAcknowledgedWakeNotice = false;
 
 const demoCredentials: DemoCredential[] = [
   ...(import.meta.env.VITE_ADMIN_USERNAME && import.meta.env.VITE_ADMIN_PASSWORD
@@ -59,10 +69,54 @@ const demoCredentials: DemoCredential[] = [
 ];
 
 const AuthPage = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const isOnline = useSelector(selectIsOnline);
   const [rememberPassword, setRememberPassword] = useState(false);
+  const [isWakeModalOpen, setIsWakeModalOpen] = useState(
+    () => !hasAcknowledgedWakeNotice,
+  );
+  const [wakeStatus, setWakeStatus] = useState<ServerWakeStatus>(() =>
+    isOnline ? "online" : "waking",
+  );
   const { login, handleChange, handleSubmit, autoFillCredentials } = useLogin();
   const { isDark, toggleTheme } = useTheme();
   const { navigate, openInNewTab } = useNavigation();
+
+  const dispatchWakePing = useCallback(async () => {
+    try {
+      await ping();
+      dispatch(setOnline(true));
+      return "online" as const;
+    } catch {
+      dispatch(setOnline(false));
+      return "error" as const;
+    }
+  }, [dispatch]);
+
+  useEffect(() => {
+    let active = true;
+    dispatchWakePing().then((nextStatus) => {
+      if (active) setWakeStatus(nextStatus);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [dispatchWakePing]);
+
+  const handleCloseWakeModal = () => {
+    hasAcknowledgedWakeNotice = true;
+    setIsWakeModalOpen(false);
+  };
+
+  const handleRetryWake = () => {
+    setWakeStatus("waking");
+    dispatchWakePing().then(setWakeStatus);
+  };
+
+  const effectiveWakeStatus: ServerWakeStatus = isOnline
+    ? "online"
+    : wakeStatus;
 
   return (
     <div className="relative min-h-screen">
@@ -108,6 +162,14 @@ const AuthPage = () => {
       <DemoCredentialsTag
         credentials={demoCredentials}
         onAutoFill={autoFillCredentials}
+      />
+
+      {/* Server Wake-Up Modal */}
+      <ServerWakeModal
+        open={isWakeModalOpen}
+        status={effectiveWakeStatus}
+        onClose={handleCloseWakeModal}
+        onRetry={handleRetryWake}
       />
 
       {/* Content */}
