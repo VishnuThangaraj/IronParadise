@@ -23,6 +23,7 @@ const useLogin = () => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const [login, setLogin] = useState<InitialLoginState>(initialLoginState);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const { addToast } = useToast();
 
   const handleChange = useCallback(
@@ -45,8 +46,10 @@ const useLogin = () => {
     async (e: ChangeEvent<HTMLFormElement>) => {
       e.preventDefault();
 
+      if (isLoggingIn) return;
       if (!validateFields(login, addToast)) return;
 
+      setIsLoggingIn(true);
       try {
         await dispatch(loginUser(login)).unwrap();
         queryClient.clear();
@@ -61,20 +64,32 @@ const useLogin = () => {
               "User ID or password doesn’t look right";
         addToast({ type: "error", message: errorMessage });
       } finally {
+        setIsLoggingIn(false);
         setLogin(initialLoginState);
       }
     },
-    [login, dispatch, addToast, navigate],
+    [login, isLoggingIn, dispatch, addToast, navigate],
   );
 
-  const autoFillCredentials = useCallback((userId: string, password: string) => {
-    setLogin({
-      userId: userId.toUpperCase(),
-      password,
-    });
-  }, []);
+  const autoFillCredentials = useCallback(
+    (userId: string, password: string) => {
+      if (isLoggingIn) return;
+      setLogin({
+        userId: userId.toUpperCase(),
+        password,
+      });
+    },
+    [isLoggingIn],
+  );
 
-  return { login, setLogin, handleChange, handleSubmit, autoFillCredentials };
+  return {
+    login,
+    setLogin,
+    isLoggingIn,
+    handleChange,
+    handleSubmit,
+    autoFillCredentials,
+  };
 };
 
 export default useLogin;

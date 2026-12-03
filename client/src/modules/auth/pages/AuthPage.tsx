@@ -78,7 +78,13 @@ const AuthPage = () => {
   const [wakeStatus, setWakeStatus] = useState<ServerWakeStatus>(() =>
     isOnline ? "online" : "waking",
   );
-  const { login, handleChange, handleSubmit, autoFillCredentials } = useLogin();
+  const {
+    login,
+    isLoggingIn,
+    handleChange,
+    handleSubmit,
+    autoFillCredentials,
+  } = useLogin();
   const { isDark, toggleTheme } = useTheme();
   const { navigate, openInNewTab } = useNavigation();
 
@@ -217,6 +223,10 @@ const AuthPage = () => {
                         onChange={handleChange}
                         placeholder={field.placeholder}
                         size={field.size}
+                        disabled={isLoggingIn}
+                        className={
+                          isLoggingIn ? "opacity-60 cursor-not-allowed" : ""
+                        }
                         labelClassName="font-semibold"
                       />
                     </FormField>
@@ -228,6 +238,7 @@ const AuthPage = () => {
                   <Checkbox
                     checked={rememberPassword}
                     onChange={(e) => setRememberPassword(e.target.checked)}
+                    disabled={isLoggingIn}
                     size="small"
                     sx={{
                       p: 0,
@@ -252,9 +263,10 @@ const AuthPage = () => {
                 <Button
                   type="submit"
                   variant="black"
+                  loading={isLoggingIn}
                   className="w-full font-semibold text-sm"
                 >
-                  Sign in
+                  {isLoggingIn ? "Signing in..." : "Sign in"}
                 </Button>
               </div>
             </form>
