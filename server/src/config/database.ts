@@ -9,16 +9,30 @@ import env from "./env.js";
 //   console.warn("Could not set custom DNS servers:", e);
 // }
 
+let connectionPromise: Promise<typeof mongoose> | null = null;
+
 const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(env.MONGO_URI as string);
-    console.log(
-      `MongoDB Connected: ${conn.connection.host} ${conn.connection.port}`,
-    );
-  } catch (error: any) {
-    console.error(`Error: ${error.message}`);
-    process.exit(1);
+  if (mongoose.connection.readyState === 1) {
+    return mongoose;
   }
+
+  if (!connectionPromise) {
+    connectionPromise = mongoose
+      .connect(env.MONGO_URI as string)
+      .then((conn) => {
+        console.log(
+          `MongoDB Connected: ${conn.connection.host} ${conn.connection.port}`,
+        );
+        return conn;
+      })
+      .catch((error: any) => {
+        connectionPromise = null;
+        console.error(`Error: ${error.message}`);
+        throw error;
+      });
+  }
+
+  return connectionPromise;
 };
 
 export default connectDB;

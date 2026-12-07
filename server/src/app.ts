@@ -7,6 +7,7 @@ import express, {
 import cors from "cors";
 
 import env from "./config/env.js";
+import connectDB from "./config/database.js";
 import cloudinary from "./config/cloudinary.js";
 
 import corsOptions from "./config/cors.js";
@@ -51,7 +52,18 @@ app.get(
   },
 );
 
-app.use("/api", routes);
+app.use(
+  "/api",
+  async (_req: Request, _res: Response, next: NextFunction) => {
+    try {
+      await connectDB();
+      next();
+    } catch (error) {
+      next(error);
+    }
+  },
+  routes,
+);
 app.use(notFound);
 app.use(errorHandler);
 
